@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic least prime factors with polynomial-sized probability errors",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet deterministic Mathlib TM2 computes Nat.minFac on every natural input N with Computability.encodeNat for input and output and outputs 2 on 0 and 1 on 1. For n the input encoding length and ln the natural logarithm, the worst-case time is at most exp(E(L_n)+O(D*H)) with one fixed remainder constant, where L_n=(n+2)*ln 2, H=ln L_n and D=(L_n/H)^(1/3). For L sufficiently large define J(lambda)=integral from t=1/2 to 1 of exp(lambda*t) dt and P(lambda)=integral from t=1/2 to 1 of exp(lambda*t)/t dt. Let lambda be the unique root >=3 of J(lambda)^4*lambda^2/(2*J(lambda)*lambda-P(lambda))=24*L, and E(L)=J(lambda)^2*lambda/2. These are eventual scales; the machine is uniform on all inputs. Level 5 strictly improves the exact accepted Level 4 bound exp(E(L_n)+O(D*H*ln H)) of f4ae52ba-c532-44ac-b65f-e05d4362166f with the same E, L_n, D and H. The accepted-class function g(n)=exp(E(L_n)+D*H*ln H) witnesses both containment and the universal little-o gap for every fixed permitted remainder.",
       "score": {
-        "numerator": "0",
+        "numerator": "5",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "f4ae52ba-c532-44ac-b65f-e05d4362166f"
+    }
+  ]
 }
