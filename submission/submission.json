@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic factoring with windowed Fourier blocks",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet deterministic Mathlib TM2 computes Nat.minFac on all natural inputs, including 2 on 0 and 1 on 1, using Computability.encodeNat for input and output. With n the encoding length, L(n)=log_2(n+2), and c_*=(2*pi/ln(2))*sqrt((2*log_2(6))/10), this machine runs in time at most 2^((c_*+o(1))*n/sqrt(L(n))). The bound is a limsup upper on sqrt(L(n))*log_2(max(1,T(n)))/n for the same machine. Level 5: strictly improves the exact accepted bound 2^{O(n/sqrt(L(n)))} of a0a3b116-e3a1-4dfb-80ad-46142c480013. The new class is contained in that class and all its functions are little-o of the same g(n)=2^(8*n/sqrt(L(n))) in the accepted class.",
       "score": {
-        "numerator": "0",
+        "numerator": "5",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "a0a3b116-e3a1-4dfb-80ad-46142c480013"
+    }
+  ]
 }
