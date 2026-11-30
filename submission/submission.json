@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Quantitative analysis of the uniform factoring machine",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, including Nat.minFac(0)=2 and Nat.minFac(1)=1, with both encodings Computability.encodeNat. With n the input encoding length and L(n)=log_2(n+2), its worst-case time is in 2^{O(n/L(n)^{1/1000})}, the class of nonnegative functions eventually bounded by A*2^{C*n/L(n)^{1/1000}} for fixed A,C>0 independent of N and n. Level 1: this class is contained in the fixed B0 class 2^{o(n)} and each of its functions is little-o of the same g(n)=2^{n/L(n)^{1/2000}} belonging to B0.",
       "score": {
-        "numerator": "0",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
