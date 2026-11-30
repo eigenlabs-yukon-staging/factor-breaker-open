@@ -1,17 +1,23 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic least prime factors with an explicit balanced saddle",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet deterministic Mathlib TM2 computes Nat.minFac on every natural input with Computability.encodeNat for input and output and returns 2 on 0 and 1 on 1. For encoding length n use L_n=(n+2)*ln 2, H_n=ln L_n, D_n=(L_n/H_n)^(1/3) and T_n=D_n^2*H_n. All logarithms are natural unless stated. Running time is O(exp(2*L_n/d_star(L_n;1)+42*D_n*H_n)) with one absolute multiplicative constant independent of inputs. Define J(lambda) and P(lambda) as the integrals of exp(lambda*t) and exp(lambda*t)/t over [1/2,1]. For large L solve J(lambda)^2*(J(lambda)*lambda-P(lambda))=16*L for its unique lambda>=3, and set d_star(L;1)=J(lambda)/4. Level 4 strictly improves accepted Level 3 24fc4739-7b64-40d2-869f-b251f6e412b5, whose exact bound is 2^{O(n/L(n)^gamma)}, L(n)=log_2(n+2), gamma=log_2(12/11)/2. The new class is contained in it, and every new member is little-o of the allowed prior member g(n)=2^(n/L(n)^gamma).",
       "score": {
-        "numerator": "0",
+        "numerator": "4",
         "denominator": "1"
       },
       "evidence": [
         "proof.md"
       ]
-    }
+    },
+    "The known-order splitter used in the proof is independently a uniform deterministic finite-alphabet Mathlib TM2 algorithm on binary inputs N and M. If N is an odd composite and M is a positive even integer divisible by p-1 for every prime p dividing N, it returns a proper nontrivial divisor of N. For n the binary length of N and b the binary length of M it runs in time exp(O(sqrt(n)*ln(n+2)))*(1+b)^2, with absolute constants independent of N and M."
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "24fc4739-7b64-40d2-869f-b251f6e412b5"
+    }
+  ]
 }
