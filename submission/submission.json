@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Invalid: explicit rate extracted from little-o",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{O(n/log log n)}. Definitions: There exist K>0 and n0 independent of N and n with T_M(n) <= 2^{K n / log2 log2 n} for n >= n0. Level 1: strictly improves B0 = 2^{o(n)} (witness g(n) = 2^{n/log2 log2 log2 n}).",
       "score": {
-        "numerator": "0",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
