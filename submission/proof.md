@@ -1,12 +1,321 @@
-# Baseline B0: 2^{o(n)}, level 0
+# Deterministic least prime factors with a shared residue table for two-digit search
 
-This is exactly the admitted literature theorem B0 in protected baseline.md
-(Rudich and Rousseau, 2610.00600v1), with its pinned source and input/model
-convention: one machine M computing Nat.minFac on every natural input, every
-stack alphabet finite, and for every k >= 1 a constant C_k with
-T_M(n) <= C_k 2^{floor(n/k)}. That is the class 2^{o(n)}.
+With $L_n=(n+2)\ln2$, time is $O(\exp(E(L_n)+2^{13}DH))$ for $H,D$ at $L_n$ and $E$ defined below.
 
-It strictly improves O(2^n): 2^{o(n)} is contained in O(2^n) (k = 1), and the
-witness g(n) = 2^n satisfies f = o(g)
-for every f in 2^{o(n)}, since f(n) <= C_k 2^{n/k} gives f(n)/2^n -> 0.
-This entry claims level 0 because it is B0; it is not an advance.
+Return 2 on the empty input and 1 on input 1. Use AKS on cofactors, split even ones by 2, test perfect powers by capped binary root search for exponents 2 through n, then use the splitter below. Verify splits by division. Recurse on both factors; ≤n prime leaves multiply to N, so take the least.
+
+$L=\ln N$, $H=\ln L$, $D=(L/H)^{1/3}$, $T=D^2H$. Cut depths are below.
+
+$I$ and exponent bit length are $e^{(\ln2+o(1))T}$. Cubic lcm updates with one tape scan factor cost $e^{(5\ln2+o(1))T}$. Splitting uses $e^{o(T)}$ tests at most quadratic in that bit length times $\mathrm{poly}(L)$. Use monotonicity at $L_n$ for $O(n)$ calls. Simulate tapes by nearest-first stacks on either side of the head. Read LSB first, push MSB first, haltList.
+
+## Splitting with a known order multiple
+
+Use Cogentic 1.2(a), 4a7bc8ab. For an odd composite with distinct prime factors, suppose $p-1\mid M=2^t v$ for all p, v odd. For each z test $\gcd(z,N)$ and $\gcd(z^{2^jv}-1,N)$, $0\le j\le t$. Without a split, the last test forces global 1 for units. Mixed signs before squaring to 1 would split N, so all prime-power orders of $z^v$ agree. If the $v_2(p-1)$ differ, take the quadratic character at a prime q with maximal valuation. Otherwise take the product of the quadratic characters of two different factors, with modulus q their product. A negative sign in either case forces a split. q and χ are unknown.
+
+For dyadic $L\le\ln q<2L$ use $K=\lfloor\sqrt L\rfloor$, $u=\lfloor\sqrt L/(100\log_2 L)\rfloor$, $X=q^{1/3}$ and $Y=\lfloor X^{1/u}\rfloor$ for analysis. Enumerate scales and trial tests through $2^{\lceil2000\sqrt L\log_2 L\rceil}\ge Y$ for large scales. Let $q_i$ be $-1$ and the first K primes, $P$ their absolute product. Then $\ln P=(1/2+o(1))\sqrt L\ln L$. First trial-divide through $2^{\lceil10000\sqrt{n+2}\log_2(n+2)\rceil}$ (capped at $N-1$); all short test norms below are coprime to N at large n. Skip small or infeasible scales.
+
+Without a split select $\zeta=q_*^v$ of maximal two-order $2^r$. Recover $q_i^v=\zeta^{m_i}$ by low-to-high bit lifting: a successive power isolates a uniform sign, or splits by mixed signs. For $i\ne *$, $d_i=q_iq_*^{\delta_i}$ with $\delta_i=m_i\bmod2$ has root $d_i^{(v+1)/2}\zeta^{-(m_i+\delta_i)/2}$ modulo N. Their squareclasses are independent. Products, with repeated prime factors removed, give compatible evaluations of radicals for quadratic fields $F_b$ indexed by nonzero binary vectors b and their biquadratic composita $E_{b,c}$. Signed conjugate sums show that 2 or 4 times the ring of integers lies in the respective radical span, so evaluate with these denominators inverted. The radical bases bound discriminants by $4P$ and $256P^3$.
+
+Test units and principal generators up to norm $\sqrt{4P}Y$ (quadratic) or $4096P^{9/2}$ (biquadratic), using the upper bound for Y. Enumerate bounded-index Hermite ideal bases, testing closure. In imaginary quadratics use the norm ellipse. In real quadratics use continued-fraction ideal reduction: after removing content, $I(a,b)=a\mathbb Z+(b+\sqrt D)\mathbb Z/2$ maps to $I(|D-b^2|/(4a),-b)$ via $(\sqrt D-b)/(2a)$. Center b modulo $2a$ if $a>\sqrt D$, shrinking a at least fourfold. The reduced pairs $0<\sqrt D-b<2a<\sqrt D+b$ have $0<a,b\le\sqrt D$. The principal cycle returns a fundamental unit in at most D steps, log size $O(D\ln D)$.
+
+For biquadratic J of norm a use its bounded radical denominators and quadratic norm ideals $J\tau(J)\cap O_F$. Subfield units square in their own relative norm and have norm $\pm1$ in others, so relative norm generators need only eight parity choices. They specify centered log targets via $\beta^2 N\beta=\prod_F N_{E/F}\beta$ in the real case or the real relative norm in the CM case. In embeddings weighted by $e^{-w_i}$ with $\sum w_i=0$, LLL on $aJ^{-1}$ gives $\nu$ of length $O(a^{3/4}|\mathrm{disc}E|^{1/8})$. Then $|N\nu|\ge a^3$ gives centered log shift $w+O(\ln|\mathrm{disc}E|)$, and $(\nu/a)J$ has norm $O(\sqrt{|\mathrm{disc}E|})$. Take steps toward the target longer than twice this error, then use the full residual weight to balance the target. The balanced generator has minimal length $2a^{1/4}$ and lies in a constant box of the reduced basis by LLL size reduction. Check exact ideals and undo multipliers. For $O_E$ this gives unit cosets modulo subfield units. Dyadic weights of constant small distortion need polynomial precision by the inverse matrix bound. The bit cost is polynomial in discriminant, cutoff and $\ln N$.
+
+If tests fail, $\chi$ is positive on all these generators. For an ideal coprime to the evaluation primes, multiply by an inverse-class representative of norm $\le\sqrt{|\mathrm{disc}|}$ (Minkowski), then evaluate a generator. Units give well-definedness. Comparing representative products via a common class representative uses principal norms $\le|\mathrm{disc}|^{3/2}$, within the tests ($4P\le Y$ eventually). This gives multiplicativity. Under quadratic-to-biquadratic extension the analogous comparison costs norm $\le4P\sqrt{|\mathrm{disc}E|}$, giving compatibility. At evaluation primes put the character zero.
+
+For $r\nmid Pq$ split vectors form $g^\perp$ for the radical signs g. If $\chi(r)=1$, signs on split ideals agree and are $(-1)^{b\cdot w}$ on this subspace: three quadratic split ideals in the compositum extend to pairs with one common prime, so their signs multiply to $\chi(r)=1$. The coefficients for rational norm $r^j$ have nonnegative Walsh coefficients on the full binary vector space, extending b=0 as follows. For $\chi(r)=1$ and odd j place $(j+1)/2$ at w and w+g; for even j place $(j+2)/2,j/2$ at 0,g. For $\chi(r)=-1$ use zero for odd j and the character at 0 or g giving the inert sign $(-1)^{j/2}$ for even j. These sum the split signs or the even inert term. For $r\le Y$ the zero Walsh coefficient is at least 1 by the tests. Products convolve these nonnegative coefficients and total mass is at most the divisor count. Orthogonality and subtracting the b=0 term give a field sum over norms at most X coprime to Pq of at least $\Psi_{Pq}(X,Y)-X(1+\ln X)/(2^K-1)$. Products of u primes from $(Y/2,Y]$ give at least $X/[2(3\ln X)^u]$ such smooth integers by the prime number theorem and $u!\le u^u$. Thus the lower bound is $Xe^{-O(\sqrt L)}$.
+
+The quadratic-field sum is $O(4^K D^3 Xq^{-1/4000})$, $D\le q^{1/200}$, by shifts as follows. For ideal b of norm $N_b\le\sqrt D$, count generators modulo units up to norm $N_bW$, $q^{.3}\le W\le q^{.4}$. A disk or $O(D^2)$ stretched fundamental log intervals gives Lipschitz regions of radius $R=O(\sqrt{N_bW})$. An ideal lattice of norm a has determinant $\asymp a\sqrt D$ and minimum $\gg\sqrt a$, hence cell diameter $O(\sqrt{Da})$. Squares of side $l\asymp\varepsilon R$, $\varepsilon=q^{-1/4000}$, lose $O(\varepsilon W)$ at the boundary. Average shifts $\beta\omega$ with ordinary embedding bound $A_1=\varepsilon l/(4\sqrt{N_b}B_1)$ for $\beta$, $B_1=q^{1/32}$, and stretched bounds $\sqrt{N_b}B_1$ for $\omega\in b$. Counts are $\asymp A_1^2/\sqrt D,B_1^2/\sqrt D$; exclude noninvertible $\beta$ by the cell/spacing estimate at each prime. Shift error is $O(\varepsilon l^2/N_b)$.
+
+The count $\nu(z)$ of pairs $(\gamma,\beta)$ with quotient z has first moment $O(A_1^2l^2/(DN_b))$. A collision forces $\gamma_1\beta_2-\gamma_2\beta_1=0$ since the norm is less than $N_bq$ and it belongs to the intersection ideal of norm $N_bq$. For fixed product there are ≤ the square of the divisor count of its rational norm times $O(\ln q)$ associates (unit interval and bounded embeddings). Product norms are below $q^2$, so $\sum\nu^2\ll q^{.006}\sum\nu$. For $T(z)=\sum_\omega\chi(z+\omega)$, expand its 16th moment and use the Weil bound $16\sqrt p$ for a product of linear factors with an odd multiplicity. Residue evaluation is injective for $p>8B_1^2$, including the larger prime in a two-prime q, and otherwise fiber size is $O(B_1^2/p)$ by ideal spacing. Actual paired tuples contribute $O(qB_1^{16})$, odd tuples at every prime $O(\sqrt q B_1^{32})$, and extra pairings at the smaller p contribute $O((B_1^{32}/p^8)p\sqrt{q/p})$. Thus the moment is $O(q^{3/2})$. Hölder with exponents $7/8,1/16,1/16$ on the two $\nu$ moments and the T moment gives the divided shift sum
+$$
+ O((l^2/N_b)D^{1/16}\varepsilon^{-3/8}B_1^{-15/8}W^{-1/8}q^{3/32+3/8000}).
+$$
+The q exponent is at most $-1/640$. Sum squares and intervals, then ideal classes (at most D); exclude primes over P by inclusion-exclusion at cost $4^K$, dividing W by at most $P^2$. In a two-prime modulus the remaining other ideal over the smaller prime p contributes with $W\le X/p$. For $p\le q^{.02}$ use the same estimate after exclusion since $X/(pP^2)\ge q^{.3}$; otherwise use $O((X/p)(1+\ln X))$. This proves the upper bound and contradicts the lower one. Thus some tested gcd splits. Work outside the tests is $e^{O(\sqrt{\ln N}\ln\ln(N+16))}$; order tests have this count times polynomial work in $\ln N,\mathrm{bits}M$. Stream exponent bits with ≤ one extra scan factor. Guarded trial fallback is finite in size.
+
+## Obtaining the order multiple
+
+For L large put $J(\lambda)=\int_{1/2}^1e^{\lambda t}dt$, $P(\lambda)=\int_{1/2}^1e^{\lambda t}dt/t$. Choose $\lambda_*\ge3$, $u_*=J(\lambda_*)$ by $u_*^4\lambda_*^2/(2u_*\lambda_*-P(\lambda_*))=16L$. For $\lambda\ge3$ it increases: $P\le2J$, $P'=J$, so the denominator's log derivative is at most $(J'/J)\lambda/(\lambda-1)+1/(2(\lambda-1))$, below $4J'/J+2/\lambda$. It is unbounded. Set $E(L)=u_*^2\lambda_*/2$, $k=E(L)/(2T)$, $y=u_*\lambda_*/(DH)$, $a_0=2k^2DH$, $\delta=1/k$. Then $u(a)=(2kD+\delta a/H)/y$ has $u(a_0)=u_*$ and $a_0=2yDH+2G(u_*)$ by $D^3H=L$, where $G(u)=uJ^{-1}(u)-P(J^{-1}(u))$.
+
+With integer upper $L_0=L+O(1)$ and dyadic $H_0=\ln L_0+O(1/L_0)$, guard $H_0\ge12$. Bisect $[H/4,H/2]$ for $\lambda_*$ to $O(L^{-3})$ using rational quadrature: the ratio is increasing, bracket signs follow from its log $3\lambda-2\ln\lambda+O(1)$, and the function and inverse slopes are polynomially bounded. Use $L_0,H_0$ and polynomial precision; errors are $O(1)$ in the logarithmic widths. Choose dyadics with $\ln A=a_0+C_AH+O(1)$, $\ln B=yDH+O(1)$. Set $D_0'=(L_0/H_0)^{1/3}$, $T_0'=L_0/D_0'$, $d=1+\lfloor\widehat\delta D_0'\rfloor$ by cube comparisons, guard $d\ge4$, $m=\lceil N^{1/(d-1)}\rceil$, $Z=mB^8$, $U=ZA^{d-2}B^8$. Use $W=B^8$, $w=2^{-\lfloor K_w H_0\rfloor}$, $C_d=2^{1-2d}$, $K_1=C_d^{-1}w^{-4}$. Fix $K_w=2048,C_h=1024,C_A=3584$. Trial-divide on failure.
+
+The ratio has log $3\lambda-2\ln\lambda+O(1)$, so $\lambda_*=H/3+O(\ln H)$. Since $J^3\lambda=(32+o(1))L$, $k\to k_0=(16/3)^{1/3}$ and $y\to k_0^2/2$. $E(L)$ increases with L.
+
+Trial-divide through $I=2^{\lceil T_0'\rceil}$. Eventually $I\ge B\exp((L/\ln B)\ln(6L))$ since $\ln2>1/y$. Return a proper gcd $(a-m,N)$ for $1\le a\le A$. Use $d_s=\lfloor\sqrt d\rfloor$. Guard $d_s\ge3$, $4dA\le m<N$, $B/2>d+1$. Then $(a-m,N)=1$ and all $p\mid N$ exceed I. Set $P_0=\prod_{p\le d_s}p$, $P_o=P_0/2$ and $J=\{p:\sqrt B<p\le B\}$ over primes.
+
+For each prime $\ell\in(B/2,B]$ set $C=P_0\ell$ and choose $c=P_o3^j$ with minimal $j\ge1$ such that $X_0=c A^d\ge6 K_1 B P_0 m L_0^2 U A$. Then $X_0$ is within factor 3 of the threshold and $c\ge4P_0B$ eventually. For $c_1=1/2$, $c_2=-1/2$, take the monic targets $P_i(t)=C_d(T_d(2t-1)-c_i)$, where $T_d(\cos\theta)=\cos(d\theta)$. Root angles are rational multiples of $\pi$ with separation $\gg1/d$, giving separation $\gg d^{-2}$ in t from each other and endpoints by the cosine formula. Compute $\widehat\rho$ within $w^3$ by rational series. Round the lower coefficients of $X_0P_i(X/A)$ within specified residues modulo $C$. Modulo odd primes up to $d_s$ make the polynomial 1. Modulo 2 choose a monic irreducible by enumeration and repeated squaring and gcd tests. Modulo ℓ choose $c$ times a split polynomial with d distinct roots avoiding m for field one, and $c(X^d-X-s_*)$ for field two with $s_*$ missing from $x^d-x$ (0 and 1 collide). Subtract $C$ times the base-m digit polynomial of $C^{-1}f_i^{\rm pre}(m)\bmod N$. It has degree <d since $m^d>N$. This gives $f_i^0(m)=0\bmod N$, with lower coefficient changes bounded by $Cm$.
+
+Use base-m digit polynomial G of N, degree at most $d-2$, $G(m)=N$. Vary per field by
+$$
+ f_i(X)=f_i^0(X)+C\big((X-m)(v_{i,0}+v_{i,1}X+v_{i,2}X^2)+(z_{i,0}+Xz_{i,1})G(X)\big).
+$$
+The five ranges are $1$ through $2L_0^2(UA,U,W,Z,Z)$ coordinatewise. Leading coefficients, residues and specialization are unchanged. They are primitive because no prime dividing c divides their entire content, and irreducible by reduction modulo 2. Then $cN$ is coprime to J.
+
+Rounding costs $O(dCm A^{d-1})$, and the first two variables at most $(4+o(1))C m L_0^2 UA$. Since $|G(X)|\le dm A^{d-2}$, the other variables cost $O(L_0^2 Cm(W A^2+d Z A^{d-1}))=o(CmL_0^2 UA)$. This gives
+$$
+ |f_i(At)-X_0P_i(t)|<X_0/K_1\qquad(0\le t\le1).
+$$
+At target roots the derivative magnitude is at least $\sqrt3 d C_d$, and $|P_i''|=O(d^4C_d)$ by Markov's inequality. Opposite signs at distance $w^2$ isolate all real roots by the perturbation bound. Use windows $[\widehat\rho+w,\widehat\rho+1.1w]$, $[\widehat\rho+2w,\widehat\rho+2.1w]$ for $a/A$ at each root. For $Y_i(a)=X_0|P_i(a/A)|$, $C_dw\le Y_i(a)/X_0\le1.5C_d$: near an own root use the derivative, at the other's root use $|P_i|=C_d$. Thus $\ln(Y_i/X_0)=O(D)$ and true log coordinates differ from targets by $O(w)$. Keep a only when both values are nonzero squarefree J-smooth and a hits no multiple or shared root modulo any p. Make columns V of constant 1 and root indicators, and U of centered embedding logs of $a-\theta_i$ in both fields. Use normalized Helmert differences for coordinates and bisection for true logs.
+
+### Turning full rank into a checked order
+
+For a root θ_i, let $F_i=\mathbb Q(\theta_i)$. For a prime ideal $\mathfrak p\mid p$, the multiplicity of a−θ_i after removing the fixed offset $min(0,v_{\mathfrak p}(\theta_i))$ is nonnegative. The sum of these offset-corrected valuations weighted by residue degrees is $v_p(f_i(a))$. To see it, the Gauss maximum norm on polynomials over a p-adic splitting field is multiplicative, by reduction of primitive polynomials. For the primitive $f_i=c\prod(X-\theta_{i,s})$ it gives
+$v_p(c)+\sum_s\min(0,v_p(\theta_{i,s}))=0$.
+The norms from the completions identify the sum of lifted root valuations with the residue-degree-weighted sum. Subtracting the offset identity from the same sum for $f_i(a)$ proves the assertion. At p∤c a simple root identifies one degree-one unramified prime ideal by the p-adic simple-root lifting lemma. When $p\mid f_i(a)$ and the value is squarefree, the prime for r=a mod p occurs exactly once and no other does. For p∉J no corrected valuation occurs. Thus V lists exactly the nonconstant ideal data and its top 1 row can cancel the fixed offsets.
+
+Let b be the vector with ones at the d good split roots over ℓ of field one and zeros elsewhere. This row set exhausts the factorization of (ℓ) in that field. If $Vc=-E b$ then
+$$
+ (\gamma_1,\gamma_2)=
+ \left(\ell^E\prod_a(a-\theta_1)^{c_a},\ \prod_a(a-\theta_2)^{c_a}\right)
+$$
+are units, with log vector (Uc) (the rational ℓ factor vanishes on centering). Integers $c\in\mathbb Z^{|\mathcal A|}$ and $E\in\mathbb Z$ with $Uc=0$ give $\gamma_i=\pm1$: norm-one absolute values imply every embedding has modulus one, and the fields are totally real. Since c in the polynomial leading-coefficient role is coprime to N, $\theta_i\mapsto m\bmod N$ extends from Z[1/leading coefficient,θ_i] to the localization inverting the tested units a−θ_i. Comparing the two images gives $\ell^{2E}=1\bmod N$.
+
+It suffices that some retained columns vanish outside a set of good root rows including the d roots over ℓ and that their stacked V,U coordinates span the restricted rows. Then $b\in\operatorname{im}_{\mathbb Q}V$ and $U(\ker V)$ has full real row rank.
+
+Pivot minors solve for integer $c^{(0)},E_0>0$ with $Vc^{(0)}=-E_0b$ and integer $c^{(j)}$ spanning $\ker V$, of bit sizes $O(r\ln(r+2))$, $r\le1+2dB$. Their logs lie in the product Dirichlet unit lattice. Its minimum distance is bounded below: a real unit other than $\pm1$ with all magnitudes $<\sqrt2$ would give a nonzero integer norm of its square minus 1 of modulus $<1$. Packing gives covolume $2^{-O(d\ln(d+2))}$ or larger. Vector lengths are at most $2^{O(r\ln(r+2)+L)}$. Greedily maximize approximate Gram determinants for a basis: an extendible prefix has determinant at least squared covolume over squared length bounds of remaining vectors.  For basis matrix $\mathsf M$ the solution $x=-\mathsf M^{-1}Uc^{(0)}$ is rational, denominators dividing a sublattice index $\le2^{O(d(r\ln(r+2)+L))}$ by Hadamard. Cramer's rule and continued fractions recover x at polynomial precision. Multiply the resulting relation by its denominator lcm Q to get $E=QE_0$. Check $\ell^{2E}=1\bmod N$ and the polynomial bit bound before returning.
+
+### Saturation and overall count
+
+Let $M_*$ be the lcm of 2 and verified orders. At least $(1/2-o(1))B/\ln B$ primes pass by the argument below. For p|N let G be their generated subgroup in $\mathbb F_p^*$. Products of multisets of $k_p=\lfloor\ln(p-1)/\ln B\rfloor$ such primes are distinct integers ≤p−1, so
+$$
+ |G|\ge (B/(6 k_p\ln B))^{k_p}\ge (B/(6L))^{k_p}.
+$$
+Every element of G is killed by $M_*$. Thus $[\mathbb F_p^*:G]<B(6L)^{k_p}\le I$, so each p−1 divides $M_*\operatorname{lcm}(1,\ldots,I)$. Form this even multiple explicitly, for example by repeated gcd on the integers up to I. Require $4\log_2(B)\#\{\ell\text{ verified}\}\ge B$ and the order bit bounds, or trial-divide. The existence and size estimates exclude failures eventually.
+
+## Existence of a rank-rich pair
+
+The classical Dirichlet region is $\sigma\ge1-c/\ln(q(2+|t|))$, with a possible simple real zero only for a real primitive character. For uniqueness at $q\le Q$, take distinct real primitive characters $\chi_1,\chi_2$. The negative logarithmic derivative of $\zeta L_1L_2L(\chi_1\chi_2)$ has nonnegative Euler coefficients $(1+\chi_1(p^j))(1+\chi_2(p^j))\ln p$. The product character is nonprincipal with conductor at most $Q^2$. At real $1<s\le2$ the completed-function log derivatives, dropping nonnegative real zero contributions except hypothetical real zeros $\beta_i$, give
+$$
+0\le (s-1)^{-1}-(s-\beta_1)^{-1}-(s-\beta_2)^{-1}+O(\ln Q).
+$$
+The gamma terms are bounded, and induction Euler factors cost $O(\ln Q)$. At $s=1+\epsilon/\ln Q$ two zeros with $1-\beta_i\le\epsilon/(4\ln Q)$ contradict this for small absolute $\epsilon>0$. Thus for $q,|t|\le Q$ there is a simultaneous strip of width $c'/\ln Q$ with ≤ one simple real exception. Use zero detection. For $q\le Q$ nonprincipal primitive, a zero $\rho=\beta+it$ with $\beta\ge\sigma\ge4/5$, $|t|\le V$, take $X=\lceil Q^2\rceil$, $Y=(Q(V+2))^{20}$ and $a_n=\sum_{d\mid n,\ d\le X}\mu(d)$. The Mellin integral of $L(\rho+s)\sum_{d\le X}\mu(d)\chi(d)d^{-\rho-s}\Gamma(s)Y^s$ equals $\sum_n a_n\chi(n)n^{-\rho}e^{-n/Y}$. Shift to $\Re s=1/2-\beta$; the pole at 0 has zero residue. Summation by parts using periodic character sums bounded by q gives $|L(1/2+iv)|\ll q(1+|v|)$, so Gamma decay bounds the integral by $O(Q(V+2)\sqrt X Y^{1/2-\beta})=o(1)$. Since $a_1=1$ and $a_{2…X}=0$, the remaining sum is $\gg1$ in modulus. The part past $Y^2$ is negligible by $|a_n|\le\tau(n)$. A dyadic block $(J_0,2J_0]$ with $J_0\ge X$ therefore has a prefix sum with coefficients $a_n n^{-\sigma-it}$ of modulus $\gg1/\ln Y$ by partial summation of the decreasing remaining weight.
+
+On a block of length $J_0$ the primitive character square sum is $O((Q^2+J_0)\sum|b_n|^2)$. Indeed primitive Gauss sums of modulus $\sqrt q$ and orthogonality bound it by the additive square sum over reduced fractions with denominator at most Q. These points are $Q^{-2}$-spaced; integrate $|F|^2$ and its derivative on disjoint intervals of length $\asymp(Q^2+J_0)^{-1}$ around them. Parseval and $\|F'\|_2\le O(J_0)\|F\|_2$ after shifting frequencies give the bound. To maximize over prefixes decompose each prefix into at most $O(\ln J_0)$ binary subblocks and apply Cauchy–Schwarz then sum over the disjoint blocks of each size. To maximize over $|t|\le V$, bound each square by integrating it and its absolute derivative on $[-V-1,V+1]$. A derivative inserts $\ln n$, so these two maxima cost $(V+2)(\ln Y)^{O(1)}$ in the square bound. Since $\sum_{n\le 2J_0}\tau(n)^2\le\sum d_4(n)\ll J_0(1+\ln J_0)^3$, the bound is $(V+2)(\ln Y)^{O(1)}J_0^{2(1-\sigma)}$. Summing over blocks counts at most $(V+2)(\ln Y)^{O(1)}Y^{4(1-\sigma)}$ primitive characters with such a zero. At $Q=Q_{\max},V=T_*,\sigma=1-\nu_0$ this is $e^{O(H^2)}$.
+
+### Local smoothness estimates
+
+The norm threshold gives $u=\ln X_0/\ln B=u(\ln A)+O(1)$, where $\ln X_0=2kT+\delta D\ln A+O(DH)$. Put $Z_J(s)=\prod_{p\in J}(1+p^{-s})$, $\phi=\ln Z_J$. For $\ln Y/\ln B\asymp u$ define $\alpha_Y$ by $-\phi'(\alpha_Y)=\ln Y$ and $\lambda_Y=(1-\alpha_Y)\ln B$. Partial summation with the prime number theorem gives
+$$
+ \lambda_Y=\ln(\ln Y/\ln B)+\ln\ln(\ln Y/\ln B)+O(1),\qquad
+ (-1)^j\phi^{(j)}(\alpha_Y)\asymp_j u(\ln B)^j\quad(j\ge1).
+$$
+Indeed for $\lambda$ between 1 and $(\ln L)^2$ the leading sum for $-\phi'(\alpha)$ is $(\ln B)(e^\lambda-e^{\lambda/2})/\lambda$; higher derivatives replace the integrand $e^{\lambda v}$ by $v^{j-1}e^{\lambda v}$ on $v\in[1/2,1]$. Removed Euler factors and square terms cost $O(L^C B^{-.49})$ in any fixed normalized derivative. $1-\alpha_Y=(1/3+o(1))\ln L/\ln B$.
+
+For $S\subset J$ with $|S|=O(L)$ put
+$$
+ F(Y;S)={1\over2\pi}\int_{|t|\le1/\ln B}Y^{\alpha_Y-1+it}
+ Z_{J\setminus S}(\alpha_Y+it)\,dt .
+$$
+This is positive and comparable to $Y^{\alpha_Y-1}Z_{J\setminus S}(\alpha_Y)/\sqrt{\phi''(\alpha_Y)}$. The more precise expansion is
+$$
+ F(Y;S)={Y^{\alpha_Y-1}Z_{J\setminus S}(\alpha_Y)\over\sqrt{2\pi\phi''(\alpha_Y)}}
+ (1+\kappa_1(\alpha_Y)+O(u^{-2})),\quad
+ \kappa_1={\phi^{(4)}\over8(\phi'')^2}-{5(\phi''')^2\over24(\phi'')^3}.
+$$
+For $|t|\le (\ln u)/(\sqrt u\ln B)$, Taylor-expand $\phi$ there through fifth order with sixth-order remainder. Odd terms integrate to zero, and the terms of orders t⁴ and t⁶ in the exponential contribute $\kappa_1$ by Gaussian moments. The other surviving terms and the Taylor remainder give relative $O(u^{-2})$ by the derivative bounds, retaining odd terms in the expansion until integration. Outside this range up to $1/\ln B$, use $1-\cos(t\ln p)\gg t^2(\ln p)^2$ in the Euler factors, giving a Gaussian tail bounded by $e^{-c(\ln u)^2}$ relative to the main scale.
+
+Differentiating the defining integral in $x=\ln Y$ gives $|\partial_x F|\ll F$, using $\alpha'(x)=-1/\phi''(\alpha)$ and the same Gaussian bound. For a finite difference of $\ln F(e^x;S)$ we can replace its smooth part by
+$$
+ G(x)=(\alpha-1)x+\phi(\alpha)-\tfrac12\ln(2\pi\phi''(\alpha))+\ln(1+\kappa_1(\alpha))
+$$
+up to $O(u^{-2})$, since excluding (O(L)) primes is negligible. Its derivatives satisfy
+$$
+ G'(x)=\alpha-1+O(1/(u\ln B)),\qquad
+ G''(x)=-\phi''(\alpha)^{-1}(1+O(u^{-1})).
+$$
+These follow by the saddle derivative and the bounds for $\phi^{(j)}$; differentiating the explicit $\kappa_1$ term gives a smaller contribution. For $Y'\le Y$ with $\ln Y'\asymp\ln Y$, this also bounds the ratio (F(Y';S')/F(Y;S)) by $(Y/Y')^{1-\alpha_Y}\exp(O(\ln(Y/Y')/(u\ln B)+u^{-2}))$. Use $Y_i(a)=X_0|P_i(a/A)|$, $\alpha_*=\alpha_{X_0}$, and the following consequence for p,p'∈J distinct:
+$$
+ m_p=p^{\alpha_*/2-1}F(Y_i(a)/p;\{p\})/F(Y_i(a);\varnothing),\quad
+ c_p={m_p\ln p\over\sqrt{\phi''(\alpha_{Y_i(a)})}},\quad
+ d_p=p^{\alpha_*/2}m_p .
+$$
+Uniformly $m_p=p^{-\alpha_*/2}(1+O(u^{-1}))$, $d_p=1+O(u^{-1})$, and
+$$
+ (pp')^{\alpha_*/2-1}{F(Y_i(a)/(pp');\{p,p'\})\over F(Y_i(a);\varnothing)}
+ =m_p m_{p'}-c_pc_{p'}+O((pp')^{-\alpha_*/2}u^{-2}).
+$$
+The first statement uses $\ln(Y_i(a)/X_0)=O(D)$, so changing the saddle from $\alpha_{Y_i(a)}$ to $\alpha_*$ costs $O(D/(u(\ln B)^2))$ in $\alpha$. For the second difference integrate (G'') over the rectangle of widths $\ln p,\ln p'$, each at most (ln B), then exponentiate. Changing $\phi''$ over these shifts has relative size $O(u^{-1})$.
+
+Put $Q_{\max}=AB^{10}=B^{O(1)}$, $T_*=2w^{-12.5}$, $D_0=\exp(D^{3/4})$ and $\nu_0=H^2/\ln B$. Catalog primitive conductors $D_0<d_0\le Q_{\max}$ with a zero of real part at least $1-\nu_0$ up to height $T_*$. The detector bounds their count by $e^{O(H^2)}$. Let $J_m$ be all their prime divisors lying in J. Each has $O(1)$ divisors in J, so $|J_m|=e^{O(H^2)}$. Call ℓ outside $J_m$ good.
+
+Consider squarefree products of the primes in $J\setminus S$ in a reduced class modulo Q. Weight m by $W(m)=S_0^{-1}e^{-\pi(m-Y)^2/S_0^2}$ and multiply the sum by Q. For $Q\le Q_{\max}$, $w^{-2.8}\le R=Y/S_0\le w^{-6.2}$, and no catalogued conductor dividing Q, the sum is
+$$
+ {Q\over\varphi(Q)} F(Y;S\cup(J\cap\operatorname{supp}Q))
+ (1+O(R^{-2}+e^{-cD/H^2})).
+\tag{A}
+$$
+Here $|S|=O(L)$, $|\ln(Y/X_0)|\le10\ln B$, with fixed $c>0$. Cut the Gaussian by a smooth function of (ln(m/Y)), equal to one on ([-.29,.29]), supported in ([-.31,.31]). The lost mass is $O(R e^{-.15R^2})$, by bounding all integers in the class and integrating the Gaussian tail. A fixed cutoff with derivative bounds $C^k k^{3k/2}$ is obtained by convolving an interval with a rescaled bump $e^{-(.01-v^2)^{-2}}$ on $|v|<.1$. Cauchy's formula at radius one fourth the distance to its boundary gives $|g^{(k)}|\le C^k k!(k/e)^{k/2}$ before convolution. Mellin transform at $\alpha+it$ is $Y^{\alpha-1+it}(1+O(R^{-2}))$ for $|t|\le1$, by the vanishing odd first moment after $m/Y=1+v$. Its L¹ norm is $O(RY^{\alpha-1})$ and its tail past $R^2$ is $O(Y^{\alpha-1}e^{-cR^{.6}})$. In the log variable the uncut Gaussian has derivative bounds $C^k k! R^k$ in L¹ by Cauchy's formula at radius (1/(4R)) and Gaussian decay. The product with the cutoff has $C^k k^{3k/2}R^k$ bounds. Integration by parts with $k\asymp(|t|/R)^{2/3}$ proves the tail, and k=0,2 gives the L¹ bound.
+
+For a nonprincipal nonexceptional primitive character and heights $|t|\le R^2$, prime sums $\sum_{x<p\le B}\chi(p)p^{-\alpha-it}=O(L^{-4})$ uniformly for $x\ge\sqrt B$. For conductors at most $D_0$, the simultaneous strip to height $2D_0$ has width $\gg D^{-3/4}\gg400H/\ln B=\nu$, and $P_0<D_0^{.01}$ since $\ln P_0=O(\sqrt D)$. For the others use $\nu_0$. In both cases $\alpha\ge1-\nu/2$. The truncated Perron bound for the log-weighted sum on ((x,B]) is, with $H_P=L^{10}$,
+$$
+ \ll {\ln(d_0(|t|+H_P+4)/\nu)\over\nu}
+ \left(x^{1-\alpha-\nu/2}\ln(H_P\ln B)+B^{1-\alpha}(\ln B)^2/H_P\right)+B^{-.1}.
+$$
+Shift the Perron contour for (-L'/L) to real part $1-\nu/2$, taking height $H_P$ around t. In that zero-free rectangle Cauchy and Borel–Carathéodory on the logarithm bound the derivative by the displayed log/ν factor: center disks at $1+\nu/2+i\tau$ with radius $3\nu/2$, and restrict to $5\nu/4$. Use the difference of endpoint powers to remove the pole of the Perron kernel, and half-integer endpoints to bound truncation. Summing prime powers costs $O(B^{-.1})$. Estimates with either width and Abel summation give the claim. For the principal character or the possible small-conductor exceptional one, the same bound works at $|t|>L^{50}/\ln B$, since the pole and exceptional real zero then lie outside the rectangle. At smaller t the effective explicit formula gives for the prime log-weight sum a main density 1 (principal) or $-x^{\beta-1}$ with the simple exceptional real β (or zero). Use the explicit formula on differences of endpoints at height $\asymp D_0$ off zeros. The difference quotient $(x_2^\rho-x_1^\rho)/\rho$ is $O(x_2^{\Re\rho}\ln x_2)$ also near zero. The other zeros cost $x\exp(-\Omega(D^{1/4}H))\mathrm{poly}(\ln D_0,\ln x)$ and truncation $xD_0^{-1}\mathrm{poly}(\ln D_0,\ln x)$, hence $O(xL^{-190})$. This error is harmless after partial summation at the indicated t.
+
+For $|t|\le L^{50}/\ln B$, outside the principal saddle window (and throughout for the exception), the Euler deficit is $\gg u/\lambda_Y^2$. On $\ln p/\ln B\in[1-1/\lambda_Y,1]$ the density formulas give the sine-squared half-phase for principal, cosine-squared for the negative exceptional density. For the exception $1+x^{\beta-1}\cos(t\ln x)\ge(1+\cos(t\ln x))/2$; small phase keeps the cosine factor positive. For principal $|t|\ln B\ge1$. Integration over periods or distance from the nearest zero gives $\gg\lambda_Y^{-3}$ before $e^{\lambda_Y-1}$. Mellin transform is pointwise $O(Y^{\alpha-1})$ on this polynomial range. Above it prime cancellation gives deficit $\gg u$ absorbing the Mellin $L^1$ factor $O(R)$. These fit (A).
+
+For nonprincipal, nonexceptional characters split each smooth product in the cutoff support into two shortest initial increasing groups with products $>Q$, then a tail. The Mellin cutoff discards products without both groups, since $Q^2B^2<e^{-.31}Y$. Their products lie in $(Q,QB]$ and the maximum prime of the first precedes the minimum of the second. For cutoff index j, let $G_\chi(j)$ sum $(ab)^{-\alpha-it}\chi(ab)$ over these admissible first two groups with maximum prime of the second at index ≤j. Use the binary partition of the ordered prime list. Assign each ordered pair of boundary indices (first-group maximum, second-group minimum) to the first split separating them. At any split level, the permitted groups for each side belong to disjoint intervals. For each residue r, every interval's absolute coefficient sum is bounded by its part of
+$$
+ \sum_{Q<a\le QB,\,a\equiv r\bmod Q}a^{-\alpha}\ll Q^{-\alpha}(1+\ln B)B^{1-\alpha}.
+$$
+Consequently the sum of their squares at a level is bounded by the square of this total. Orthogonality for each interval and Cauchy–Schwarz over intervals and characters give $\sum_\chi |G_\chi(j)|\le\varphi(Q)^2 Q^{-2\alpha}L^{O(1)}$, over $O(\ln B)$ levels, uniformly in j.
+
+The Euler tail after j has modulus at most $Z_{J\setminus S'}(\alpha)e^{-.48u}$. If its first prime is below $B^{1-(\ln2)/\lambda_Y}$, prime cancellation saves the upper band's weight. That upper band has weight $(1/2+o(1))u$. Otherwise the omitted weight is at least $(1/2+o(1))u$. Each difference of adjacent tails is bounded by the same upper bound times $p^{-\alpha}$. Discrete summation by parts therefore costs $O(1+u)$ times the uniform bound for $G_\chi(j)$, with the Euler saving. The normalized character sum has remaining loss $Q^{2(1-\alpha)}L^{O(1)}$. Here $Q^{2(1-\alpha)}=L^{O(1)}$ and $\ln R=O(H^2)=o(u)$, so $.48u$ absorbs the Mellin norm $O(R)$. The tail above $R^2$ is negligible even with factor Q. Thus (A).
+
+For reduced r mod Q, $Y>S_0>e^{.62} QB$, and $0<\alpha\le1$, the normalized Gaussian sum is at most a constant times
+$$
+ (YQB/S_0)^{1-\alpha}Y^{\alpha-1}Z_{J\setminus S'}(\alpha)+e^{-.15(Y/S_0)^2}.
+\tag{B}
+$$
+For products in $e^{-.31}Y$ and $e^{.31}Y$, factor off the shortest ascending prime prefix at least $e^{.31}YQ/S_0$. Its product is within factor B of this threshold. The remaining product m is between $e^{-.62}S_0/(QB)$ and $S_0/Q$. For fixed m, the prefix lies in one residue class. Summing the Gaussian along it, with normalized spacing at most one, gives (O(1/m)). Bound this by $O((S_0/(QB))^{\alpha-1}m^{-\alpha})$ and sum the Euler product. The exterior Gaussian tail gives the other term. When the progression is not coprime, divide out the fixed gcd. If it is incompatible with squarefree smoothness the sum vanishes. Otherwise scaling Y,S₀,Q by its reciprocal leaves (B) with the original Y and Q for any fixed $\alpha$, by cancellation of the scaling powers, and a subset of the Euler factors. This explains the use of (B) without a coprimality assumption in the moment bounds below.
+
+### Pair moments on the search rectangles
+
+Use independent product discrete Gaussians on $(v_0,v_1,v_2,z_0,z_1)$ per field, widths $(UA,U,W,Z,Z)$ and means $L_0^2$ times the widths, with exponent $-\pi$ times squared scaled distance. Rectangle tails are $O(e^{-cL^4})$. Write
+$S(X)=(X-m)(v_0+v_1X+v_2X^2)+(z_0+Xz_1)G(X)$.
+The one-point integer image $S(a)$ is all of $\mathbb Z$ because $(a-m,G(a))=(a-m,N)=1$. For $a<a'$ let $\Delta=a'-a$, $r=a-m$, $r'=a'-m$, and $G'_*=(G(a')-G(a))/\Delta$. The two minors from $(v_0,v_1)$ and $(v_0,z_0)$ in the map to $(S(a),S(a'))$ are $\Delta rr'$ and $\Delta(rG'_* -G(a))$. Their quotients by $\Delta$ are coprime, using $rG'_*-G(a)=r'G'_* -G(a')$ and the one-point gcd at both points. Every minor is divisible by $\Delta$. Thus the two-point image is exactly $y\equiv x\bmod\Delta$, or all of $\mathbb Z^2$ in coordinates $S(a),(S(a')-S(a))/\Delta$.
+
+Condition on distinct-prime root assignments $R_i$ with ≤ two primes in $J\setminus\{\ell\}$. A root at s defines one affine congruence on $S(s)$ since $C$ is invertible at that prime. The values and jets of total multiplicity at most three are freely assignable modulo p: where $X-m$ is invertible in the local jet algebra use degree-two Hermite interpolation, and at m first set the value using $(z_0+mz_1)N$ then divide the remaining targets by $X-m$. When $p\mid\Delta$ the difference quotient reduces to the derivative, so an extra root at a residue distinct from the sampled residues is independent of both image coordinates. At a sampled residue it imposes just that value congruence, shared when both residues coincide. The same statements hold for one-point images. Surjectivity of these maps modulo p and CRT on the integer kernel of the surjective image map give exactly these image sublattices after conditioning. The probability of each root assignment is $(1+O(e^{-L^4}))/\prod_{p\in R_i}p$.
+
+Complete the square and use Poisson summation on each coset fiber. Write $V=v_0+v_1X+v_2X^2$, $q=z_0+mz_1$; $S=(X-m)(V+z_1G)+qG$. At one point take free $v_1,v_2$ and cancel via $v_0$. Two others have $(z_0,z_1)=(r,0),(-m,1)$, both with $v_0=-G(a)$.
+
+At two points set $g=(r,r')>0$. The two gcds force $q=\mathrm{lcm}(|r|,|r'|)t$. The required values of $V+z_1G$ differ by $\pm(\Delta/g)(rG'_* -G(a))t$. Since the bracket is coprime to g and $\Delta\mid G(a')-G(a)$, interpolation of V requires exactly $g\mid t$. Take $(z_0,z_1)$ the base-m digits of $|rr'|$, or $(-m,1)$, and linearly interpolate V. The third vector is $(X-a)(X-a')$ with both digits zero.
+
+On $[0,A]$, $(z_0+Xz_1)G(X)/(X-m)$ and its derivative are $O(d^2 |z|_\infty A^{d-1})$ and $O(d^2 |z|_\infty A^{d-2})$. Thus these independent vectors have scaled lengths $O(B^{-8})$ at both ranks. Root conditioning multiplies by at most $B^2$, giving dual minimum $\gg B^6$. Poisson summation yields reciprocal covolumes with relative error $O(e^{-L^4})$ uniformly in translations by fixed-dimensional packing of the dual. Projection gives density times image covolume; marginal division gives conditional density times fiber spacing.
+
+Dominant terms are $S(a)=(a-m)(v_0+av_1)+\cdots$. After division by $a-m$ and taking divided differences the covariance error from $v_2,z_0,z_1$ is $e^{-\Omega(DH)}$ by the quotient and derivative bounds and $U/(ZA^{d-2})=B^8$. The dominant two scaled variables have one-point width $\asymp UA$ and conditional second width $\asymp U\Delta$ before multiplication by $C|a'-m|$. Thus the actual widths $s_a$ and $s_{a'|a}$ are respectively $\asymp CmUA$ and $\asymp CmU\Delta$. The center shift is at most $3$ times the first center deviation. Restrict to deviations at most $L^2$ widths, with negligible Gaussian tail. The relative center discrepancy from $Y_i(a)$ after taking signs is $O(w^{2.8})$: construction error contributes $O(w^3)$ and the conditional shift is $O(L^2/R)$ at the first width. The first ratio lies between $w^{-2.9}$ and $w^{-4.1}$ from $X_0\asymp K_1 B P_0 m L_0^2 UA$ and the target magnitude bounds. If $\Delta>Aw^2$, the ratio is in $[w^{-2.8},w^{-6.2}]$, using $R\ll L^2w^{-4}A/\Delta$.
+
+Write $Y_a=Y_i(a)$. Let $Q_a$ be the product of prescribed root primes hitting a, including ℓ when it hits. Put
+$$
+ Z_i(a)={C\over\varphi(C)}F(Y_a;J\cap\operatorname{supp}C),\qquad
+ \Phi_i(a)={F(Y_a/Q_a;J\cap\operatorname{supp}Q_a)\over F(Y_a;\varnothing)} .
+$$
+A modulus is clean if no catalogued conductor divides it. A point is clean if $C\prod R_i$ is clean. A pair is clean if $\Delta>Aw^2$, $C\Delta\prod R_i$ is clean and neither $\ell^2$ nor any $p^2$ from $R_i$ divides $\Delta$. Write $E_i(a)$ for the squarefree smoothness event. With $C_L=L^{O(1)}$, $\epsilon=w$, the estimates are
+$$
+ \begin{array}{rl}
+ \Pr(E_i(a)\mid R_i)&\ll C_L Z_i(a)\Phi_i(a),\\
+ \Pr(E_i(a)E_i(a')\mid R_i)&\ll C_L^2 Z_i(a)Z_i(a')\Phi_i(a)\Phi_i(a'),\\
+ \Pr(E_i(a)\mid R_i)&=Z_i(a)\Phi_i(a)(1+O(\epsilon))\quad\text{at a clean point},\\
+ \Pr(E_i(a)E_i(a')\mid R_i)&=Z_i(a)Z_i(a')\Phi_i(a)\Phi_i(a')\gamma(a,a')(1+O(\epsilon))
+ \quad\text{at a clean pair},
+ \end{array}
+ \tag{C}
+$$
+where $\gamma(a,a')=\prod_{d_s<p\le\sqrt B,\,p\mid\Delta}p/(p-1)$. The clean estimates use roots outside $J_m$.
+
+Divide a one-point value by $Q_a$. The lattice step becomes $C$ with ℓ removed on a hit, and width $s_a/Q_a$. The progression is reduced and its allowed smooth products omit the hit primes. Applying (A) with the target center and the one-prime saddle ratios gives the clean formula: the totient change from removing ℓ is relative $O(1/\ell)$ and its Euler removal changes non-hit normalization by $O(B^{-.49})$. The unclean formula uses (B). In all these applications the logarithm of $YQB/S_0$ in (B) is $O(DH)$, also at the smallest two-point width, since the step and width share $C\Delta$ up to root-prime factors. Thus $(1-\alpha)\ln(YQB/S_0)=O(H)$ and normalization costs $C_L$ including the saddle factor. Center errors and Gaussian tails here are negligible relative to the indicated estimates.
+
+The second step before division is $C\Delta$ times forced primes hitting only $a'$. After division it is $C\Delta/Q_{\rm both}$, removing ℓ from C on a hit, where $Q_{\rm both}$ multiplies shared forced primes. Its width is $s_{a'|a}/Q_{a'}$. Inert constraints impose no factor. At primes of $\Delta$ outside C the second residue equals the first. For clean pairs remove shared forced primes; first smoothness implies coprimality at primes outside J, giving totient ratio $\gamma(1+O(B^{-1}\ln A))$. Exclude other J-divisors of the first value at relative cost $O(p^{-\alpha_*})$ by (A) after division by p. This times $C_L$ and summed over $O(L)$ divisors is $O(B^{-.49})$. A shared simple ℓ root when $\ell\parallel\Delta$ forbids one first-quotient residue mod ℓ at relative cost $O(1/\ell)$ by (A). For unclean pairs use (B) after removing the fixed common gcd.
+
+### Concentration after centering
+
+$\pi$ is uniform in equal-weight windows. For squarefree $h\le\sqrt B$ supported on primes greater than $d_s$, and a product Q of at most three distinct primes in J, the mean of a differentiable weight f modulo hQ equals its unrestricted mean divided by hQ up to $O(\|f\|_{\rm sc}E_B/(hQ))$, where $E_B=e^{-H\ln H}$. Here $\|f\|_{\rm sc}$ bounds $|f|+(Aw/L^C)|f'|$ for fixed C. Partition the interval into hQ-size integer blocks and use the derivative bound within each and the two endpoint errors. Error $O(L^C hQ/(Aw))$ fits $E_B$. Derivative bounds follow from root separation and $|\partial_{\ln Y}F|\ll F$.
+
+For roots outside $J_m$, put $z_p(a)=p^{\alpha_*/2}1_{a=r\bmod p}$ at coordinate ((i,p,r)). Let (L(a)) be the (2d) model logs of $|a/A-\rho_{i,s}|$. Define $r(a)=(1,z(a),L(a))$, $W(a)=\pi(a)/(Z_1(a)Z_2(a))$. Form $\widehat C=\sum_a W(a)1_{E_1(a)E_2(a)}$ and $\widehat H=\sum_a W(a)1_{E_1(a)E_2(a)}r(a)r(a)^\top$, before deleting bad roots or columns. The model matrix $U_a$ has the outer product of $(1,(m_p),L(a))$, using m_p in the field. Replace the diagonals for root coordinates by $d_p$, and same-field distinct-prime entries by the exact two-prime expression preceding (A). Same-prime entries of distinct coordinates can be assigned the simple outer-product entries; they will be bounded directly. Put $U_*=\sum_a\pi(a)U_a$. For coordinate pairs not on distinct roots of the same rational prime set
+$$
+ M_{\alpha\beta}=M_\alpha M_\beta,\quad
+ M_0=1, M_{(i,p,r)}=p^{-\alpha_*/2}, M_{\rm \log}=L,
+$$
+with $M_{\alpha\alpha}=1$ for root diagonals. Exclude pairs of distinct roots over one prime. Conditioning on the prescribed roots,
+$$
+ \mathbb E[(\widehat H_{\alpha\beta}-\widehat C U_{*,\alpha\beta})^2\mid R_1,R_2]
+ \le M_{\alpha\beta}^2 E,\qquad E=L^{-512}.
+ \tag{D}
+$$
+For fixed ℓ roots no conditioning is needed; $\widehat C=1+o(1)$ with probability (1-o(1)).
+
+In the entry sum write $g=r_\alpha r_\beta-U_{*,\alpha\beta}$, $Pi=\Phi_1\Phi_2$. Split into which prescribed primes and ℓ hit a. Each hit type lies in a progression of product $Q'\le B^3$, weight (O(1/Q')), and $|g|\Pi\ll Q'M_{\alpha\beta}$ by the hit ratios and row weights. Unintended ℓ hits in the mean sums cost $O(d/\ell^{\alpha_*})$ relative, including after restriction modulo h coprime to ℓ: the rare residues give weight $O(d/\ell)$, multiplied by $O(\ell^{1-\alpha_*})$.
+
+Nonclean pairs cost at most their type-relative mass times $O(C_L^4 M_{\alpha\beta}^2)$ by (C). On the diagonal (C) cancels an inverse $Z_i$ per field. The effective PNT and negligible quadratic Euler terms yield $\lambda_Y=J^{-1}(\ln Y/\ln B)+o(1/u)$ and $\phi=P(\lambda_Y)+o(1)$. Inverse normalizers are charged below. Diagonal charge is $M_{\alpha\beta}^2L^{O(1)}B^2$ times this cost divided by $Aw$, using the residue density for each of the at most two squared root weights. The allowance below gives $C_L\le L^{150}$. Hence $wC_L^4L^{100}$ is $o(E)$ and the width-ratio polynomial factors fit. The sample reserve gives $(3C_A/4-K_w\ln2+o(1))H$ by $a_0=2yDH+2G(u(a_0))$ and $2\lambda_*\delta/(yH)=1/4+o(1)$. Here the inverse-normalizer correction is below 13H. The two C_L factors and squared log weights cost at most (300+4)H; hit-type bookkeeping costs at most 10H. The reserve exceeds 1260H, clearing these losses and 512H. Endpoints and lengths give $O(w)$ for close pairs; a forced prime square dividing $\Delta$ costs $O(B^{-.49})$ by counting the second point in its hit progression (at most one p imposed there). For clean root types, if a catalogued $d_0$ divides $C\Delta\prod R_i$, its primes avoid ℓ and all prescribed root primes. Then $s=d_0/\gcd(d_0,P_0)>D_0^{.99}$ divides $\Delta$, because $P_0<D_0^{.01}$. In a type progression of product $Q'\le B^3$ the relative mass is $O(1/s+Q'/(Aw))$ by CRT. Sum over $e^{O(H^2)}$ catalogued conductors. All these errors are negligible compared with $E$ even after $C_L^4$.
+
+On clean pairs the main term in the centered variance is the double sum of
+$\pi(a)\pi(a')g(a)g(a')\Pi(a)\Pi(a')\gamma(a,a')^2$. Extend it over all pairs, with negligible error by the preceding exceptional-pair estimates and the harmonic bound on γ. Expand $\gamma^2$ as a sum of $\eta(h)1_{h\mid\Delta}$, where h is squarefree with primes $d_s<p\le\sqrt B$ and $\eta(p)=(2p-1)/(p-1)^2$. For h>√B use a shortest divisor prefix in ((\sqrt B,B]), whose condition costs (1/h_0) relative, coprime to the type moduli. Summing this bound is (B^{-.5+o(1)}), since $\prod_p(1+\eta(p))=(\ln B)^{O(1)}$. For h≤√B and one class modulo h, omit unintended ℓ hits in (Pi), at cost (O(M_{\alpha\beta}B^{-.49}/h)). For the other primes, the pointwise product (r_\alpha r_\beta\Pi) is represented on its required hit progression by (Q,U_{a,\alpha\beta}) exactly, by the one- and two-prime ratios defining (U_a). For (Pi) alone the extra hit factors change its unrestricted average by relative (O(B^{-.49})), as each has density 1/p and ratio (O(p^{1-\alpha_*})). The progression averaging lemma therefore bounds
+$$
+ \left|\sum_{a\equiv r\bmod h}\pi(a)g(a)\Pi(a)\right|
+ \ll M_{\alpha\beta}E_B/h.
+$$
+The main terms cancel by the definition of $U_*$. Summing the squares of these class averages against $\eta(h)$ costs $O(M_{\alpha\beta}^2E_B^2)$, since there are ≤ $h$ classes and $\sum_h\eta(h)/h=O(1)$ by the convergent prime product. This proves (D), including all preceding errors. With no prescribed roots, the same 1-point averaging gives $\mathbb E\widehat C=1+o(1)$ and the 2-point estimate gives variance $O(\sum_{p>d_s}p^{-2})+o(1)$ from the nontrivial terms of the γ expansion, hence the asserted normalizer concentration.
+
+### Preserving rank while deleting bad relations
+
+Let $\mu(F)=\sum_{(i,p,r)\in F} p^{-\alpha_*}$, and $w_i=(p^{-\alpha_*/2}\ln p)$ on the roots of field i outside $J_m$. The CRT and jet arguments give the two-prime probabilities and two independent constraints for multiple roots, including at m. Shared roots constrain two independent fields. Summing probabilities gives, with probability (1-o(1)), $\mu(F_i)\le3u$, $|w_i|^2=(1+o(1))\phi''(\alpha_*)$, and total bad-root mass outside $J_m$ at most $B^{-.4}$. Each mean root count is $1+O(1/p)$ except ℓ. Two-prime independence gives variances $B^{-.49}L^{O(1)}$. Removing medium primes costs negligible weight.
+
+Put $T=\widehat H-\widehat C U_*$. At roots outside $J_m$ the following events all hold with probability (1-o(1)) by (D) and Markov. The squared Frobenius sum $F^2$ over all entries except root diagonals and pairs of distinct roots over the same prime, and $D_A=\sum_p p^{-\alpha_*}T_{pp}^2$ over root diagonals, are $\le E^{.98}$. The sum $F_\ell^2$ of the squares over entries from ℓ roots to other-prime roots is $\le \ell^{-\alpha_*}E^{.98}$. Put $\tau=E^{1/4}$. The mass of roots with $|T_{pp}|>\tau$ is $o(E^{.46})$, and no ℓ root reaches that threshold. To justify the sums over random indices, multiply the entry bound conditioned on each ordered pair of roots by its probability, which is (O(1/p)) or (O(1/(pp'))) unless the ℓ root is deterministic. The sums of $M_\alpha^2$ over log and constant coordinates and expected root coordinates are polynomial in L by the same prime estimates. The summed scale bound is $O(L^6)\ll E^{-.02}$, diagonal mass is bounded by $D_A/\tau^2$, and ℓ has d tests.
+
+For deleted roots D write $\Delta_p(D)=\sum W(a) z_p(a)^2$ over raw smooth columns meeting a deleted root, and $W_D=\sum W(a)$ over those columns. Delete all medium roots initially. Their expected $W_D$, $\sum_{p\notin J_m}p^{-\alpha_*}\Delta_p(D)$, and $\sum_{l\mid\ell}\Delta_l(D)$ are each $\ll B^{-.48}$. In fact use the one-point upper bound for an extra prescribed medium-prime hit, with the extra probability (1/p) and the ratio $O(p^{1-\alpha_*})$, and sum over $|J_m|$. One further root condition supplies the other moment; use (B) via (C) if unclean. Markov gives all three bounds $B^{-.46}$.
+
+Work on the intersection of all these events and on the search rectangle. Start by deleting the medium roots, the bad roots, and root diagonals exceeding $\tau$. No ℓ root is bad by construction. The nonmedium deletion mass starts at most $E^{.46}/2$. Repeatedly delete any remaining root p with $\Delta_p(D)>\delta=E^{1/8}$, using simultaneous stages. The mass of nonmedium deletions stays at most $\mu_*=E^{.46}$ and all ℓ roots survive. For distinct primes the union bound is
+$$
+ \Delta_p(D)\le \Delta_p(D_{\rm med})+
+ \sum_{q\in D\setminus D_{\rm med},\,q\ne p}
+ p^{\alpha_*/2}q^{-\alpha_*/2}\widehat H_{pq}.
+$$
+Here q≠p in the sum is a different rational prime. A root not initially bad never shares a hit in the same prime with another root: distinct same-field residues are disjoint, and cross-field shared roots were classified as bad. The model term $U_{*,pq}\le 2(pq)^{-\alpha_*/2}$ follows from the saddle ratios. The error for ℓ is bounded by $\ell^{\alpha_*/2}F_\ell\sqrt{\mu_*}\ll\delta$, together with the small medium loss and $O(\mu_*)$ model charge. For all newly deleted roots up to the next stage, apply the same union bound at each first crossing, with the current deletion set before that stage as the upper set. Multiply by $p^{-\alpha_*}$, sum, and use Cauchy–Schwarz for the T term. If their total mass is x, the inequality is
+$\delta x/2\le B^{-.46}+F\sqrt{x\mu_*}$
+once the constant model term is absorbed, since $\mu_*\ll\delta$. The inequality $F\sqrt{x\mu_*}\le\delta x/4+F^2\mu_*/\delta$ gives $x\le 4B^{-.46}/\delta+4F^2\mu_*/\delta^2<\mu_*/2$. This proves the induction until no more roots are deleted.
+
+Restrict to the survivor rows $F_*$ and columns meeting no deleted root. The lost weight is $O(\mu_*)$ by the medium bound and $\sum_{q\in D\setminus D_{\rm med}}q^{-\alpha_*}\widehat H_{qq}$, using $D_A$ and the model diagonal. Each column has $O(u)$ hits since its squarefree values are $O(X_0)$ and their primes exceed $\sqrt B$. Cauchy–Schwarz bounds the lost Gram norm by $O(dL^2\mu_*+u\delta)$, using squared norm $O(dL^2)$ on constant and log coordinates and $\Delta_p\le\delta$ on roots. The retained Gram differs from $\widehat C U_*|_{F_*}$ by $o(L^{-10})$: the off-diagonal and diagonal errors contribute $F+\tau$, and the same-prime distinct-root entries vanish on these rows with model operator norm $O(dB^{-.49})$ by their diagonal blocks.
+
+It remains to bound the model Gram from below on the actual centered log coordinates. Let $w_i$ now be restricted to F*. Its squared norm is still comparable to $\phi''(\alpha_*)$ since only $\mu_*$ weight of nonmedium roots was removed. On vectors with root coefficients $y_{F_i}\perp w_i$, the quadratic form of $U_*$ has lower bound
+$$
+ c\|y_F\|^2+{c\over u}\sum_a\pi(a)(y_0+\langle y_{\rm \log},L(a)\rangle)^2 .
+$$
+Write the model as the outer product plus diagonal $d_p-m_p^2=1+O(u^{-1})$ on roots, with same-field correction $-c c^\top$ up to $O(u^{-1})$ in operator norm, including its diagonal adjustments. Correlation coordinates are $c_p=w_{i,p}/\sqrt{\phi''(\alpha_{Y_i(a)})}(1+O(u^{-1}))$, so orthogonality makes its projection cost $O(u^{-2})\|y_{F_i}\|^2$. The outer product itself is $(g_a+z_a)^2$ where $g_a=y_0+\langle y_{\rm \log},L(a)\rangle$ and $z_a=\langle (m_p),y_F\rangle$ satisfies $z_a^2\ll u\|y_F\|^2$. Using $(g+z)^2\ge g^2/2-z^2$ multiplied by a sufficiently small constant over u absorbs the negative bound into the diagonal. The log mean square is at least $L^{-O(1)}(y_0^2+\|y_{\rm \log}\|^2)$. For each target root subtract the mean log vectors of its two intervals. The diagonal entry of this $2d\times2d$ matrix has magnitude at least $\ln(2/1.1)>1/2$. Off the diagonal the entries are $O(d^2w)$ by separation, giving operator norm $O(d^3w)=o(1)$. Thus the interval mean differences bound $\|y_{\rm \log}\|$ with a constant factor. Each log row has polynomial norm in L, so any interval mean bounds $y_0$ after accounting for $y_{\rm \log}$. Jensen's inequality with equal interval masses gives the stated polynomial inverse bound.
+
+For a retained column the exact identity
+$\sum_{p\in F_i}p^{-\alpha_*/2}\ln p\,z_p(a)=\ln X_0+\sum_s\ln|a/A-\theta_{i,s}/A|$
+holds by squarefreeness and complete retention of each surviving value's primes. For original coefficients add a multiple $t_i w_i$ to each root coefficient to make it perpendicular to $w_i$. Subtract $t_i$ from each log coefficient for that field and subtract $\sum_i t_i\ln X_0$ from the constant. The column linear form is unchanged. Centered original log coefficients have sum zero in each field, so this map has an inverse on its image with polynomial norm in L: recover t_i from the mean log coefficient, then undo the shifts, using $\ln X_0,\|w_i\|\le\mathrm{poly}(L)$. Thus norm loss is at most polynomial. Replacing true logs by their model values changes each coordinate by $O(w)$. Inverse coefficient norm costs $O(L^2)$. Interval differences bound the log/constant squared norm by $O(L^3)$ times mean square ($d\le L$, log norms $O(L)$). With $u\le L$ the gap exceeds $L^{-10}$ eventually, so the $E$ powers suffice. Its top norm is polynomial. The weighted log-only error is $O(dw^2)$ in squared norm. Cauchy–Schwarz gives change $L^{O(1)}w$ below the gap. Positive definiteness holds on the original coordinates.
+
+Positive definite Gram gives row span for any deletion set satisfying these bounds. Good ℓ number $(1/2-o(1))B/\ln B$.
+
+## Separating the two coefficient searches
+
+Use conditional expectations without computing the conductor catalogue. For each ℓ, use all potential root labels (i,p,r), marking an actual label by its linear root congruence. Fix the model $U_*$ on these labels using the same formulas, independent of the coefficients. For a proposed deletion set $S\subset J\setminus\{\ell\}$, keep only labels at primes outside S. Define a penalty.
+
+- Charge $4(\widehat C-1)^2$. Per field before deletion charge $(\mu(F_i)/u-1)^2+16(\|w_i\|^2/\phi''(\alpha_*)-1)^2$. Charge bad-root mass times $B^{.4}$, upper bounding the union by the sum of the multiple- and shared-root indicators.
+- Charge the terms of $F^2,D_A,F_\ell^2$ with their displayed thresholds as divisors, after restricting labels to the kept primes. Add the squared ℓ diagonal entries divided by $\tau^2$. An entry term is multiplied by the existence indicators of the labels it uses. Mass with error beyond $\tau$ is bounded by $D_A/\tau^2\le E^{.48}$.
+- Per deleted p charge $e^{-H^3}$ plus
+  $B^{.46}\sum_a W(a)1_{E_1(a)E_2(a)}(1+8u+\ell^{\alpha_*}1_{\ell\mid f_1(a)})\sum_i1_{p\mid f_i(a)}$.
+  On the boxes there are ≤ $8u$ hits per column, so this charge bounds each of the three medium losses divided by $B^{-.46}$.
+
+Penalty less than 1 implies the bounds for the deletion and rank argument with S in place of $J_m$. Indeed $\widehat C$ stays in $(1/2,3/2)$, which suffices there, and removing at most $e^{H^3}$ primes changes $\|w_i\|^2$ by at most $e^{H^3}d B^{-.49}(\ln B)^2=o(1)$.  At good ℓ, $S=J_m$ yields mean $o(1)$: use (D) summed with the root probabilities for the squares, the stated concentration and second moments for the normalizer and norms, and the per-medium-prime union estimates for the last charge, with any polynomial in L absorbed. $\mu$ and norm means are $(1+o(1))u,(1+o(1))\phi''$ by the prime integral and negligible catalogue. Gaussian box failure probability is $e^{-\Omega(L^4)}$.
+
+Average each term under the fixed coordinates or intervals. Each deletion has its own cost. Each squared-entry term has a cost paid only when none of its at most two prime labels is deleted. Unlabeled and always-kept terms are constant costs. The remaining minimization is a weighted covering problem: for each term, either select one of its deletable prime labels or pay the term by selecting a private variable. Use nonnegative rational upper costs, with total approximation excess $o(1)$ uniform in fixed values. Raise each uncovered constraint’s dual until a variable is tight; select it. A constraint has at most three variables. Selected variables stay tight. The cost is at most three times the sum of dual values, which is a lower bound on any cover cost by summing its constraints. This is a three-approximation.
+
+Batch the field-two digit and $v_{2,2}$ conditional cover costs as below, and keep the first choice with an upper mean below $1/64$. Mean $o(1)$ and box tails imply success. Keep that S. Restrict the two remaining field-two coordinates to the central intervals of radius $\lfloor H_0\rfloor$ original widths; this increases the nonnegative mean by at most $1+o(1)$. Alternately bisect both integer intervals $j_*=\min\{j:2^{4j}m\ge U^3\}$ times each, keeping the half with smaller computed mean. Errors $o(1/L^2)$ lose $o(1)$ over $O(T)$ choices. Enumerate the residual field-two rectangle for upper mean below $1/8$ over field one, possible by averaging. Batch-select both field-one digits and $v_{1,2}$ with upper mean below $1/4$, averaging over its other two coordinates. Centrally restrict and bisect these as above. Some last tuple has penalty below 1; enumerate there and verify orders, skipping failed primes.
+
+### Conditional means
+
+Expand each term into independent field factors with at most two values and four congruences. Fixed fields give exact bits. For unrestricted fields use Gaussian coset density with $P'\le B^4$, scaling the kernel and using its Poisson error $O(e^{-L^4})$. For no values use input coset index. List image residues mod $Q_i=C\max(1,\Delta)P'$ from inputs mod $\max(1,\Delta)P'$. The image contains the product modulus lattice by surjectivity in the divided coordinates. Covolume is $\prod Q_i$ over the residue count.
+
+When the digits and $v_2$ are fixed, write $f(a)=b_a+C(a-m)(v_0+av_1)$ with $b_a$ fixed. Enumerate with $Q_i=C|a_i-m|\max(1,\Delta)P'$, since the divided image again contains the product modulus lattice. $e^{O(DH)}$ residue tuples are marked. Treat unbounded remaining coordinates by truncating to the original intervals, with error $e^{-\Omega(L^4)}$; these are the intervals before any central restriction. For integer interval counts $s_0,s_1$, normalized Gaussian point weights and their continuous versions are at most $e^{O(H^2)}/s_i$ on the intervals. Use the full normalizers or the central bound $\pm H$. For two observations each true marked pair determines a unique integer preimage by linear interpolation of $(f(a)-b_a)/(C(a-m))$. Evaluate the product of the normalized weights with interval indicators. For one observation t in that divided coordinate, set $v_0=t-av_1$. Enumerate the allowed $v_1$ residue classes modulo $P'$ from t modulo $P'$, and intersect the two coefficient intervals along the line. On each progression approximate the sum by the integral divided by its step. Unimodality on the cut line gives error $O(e^{O(H^2)}/(s_0s_1))$. Summed over classes and all $O(s_0+As_1)$ possible t it is $\exp(-\Omega(T))$: $s_i\ge e^{2kT+o(T)}$ in this phase and $A,P'=e^{o(T)}$. Apply also to normalizers and bare congruences. Integrate at mesh $h_*^2$ in rescaled coordinates, with derivatives $e^{O(DH)}$ times amplitude.
+
+Count squarefree J-products by residue and log index. At mesh h add rounded $\ln p/h$ (approximate $\ln p$ to $h/10$) and multiply the residue by p on inclusion, or skip p. The table has $O(Q_i(1+B\ln B/h))$ states, count bits $\le B+1$. Tape-sort and aggregate two records per state in length times $e^{O(DH)}$ per prime. Extract marked residues. Use signed representatives $\exp(h\,\text{index})$ and relative error $O(Bh)$. Put $h_*=2^{-\lfloor C_hD_0'H_0\rfloor}$. Unrestricted fields use $h=h_*$ and discard values above $3X_0$ as tails. Until both cut counts reach $j_0=\min\{j:2^{2j}m\ge U\}$, use $h=h_*2^{-j}$ for fixed digits and $v_2$, with j the larger bisection count or 0 initially. Filter bins to the extremal output intervals from the coefficient rectangle, padded by the rounding error. Their relative widths are $2^{-j}e^{O(DH)}$ because the evaluations have magnitude at least $Y_i(a)/2$. Thus the number of bins per marked residue is $e^{O(DH)}$, even at the largest j. The table log size is $\ln m+j\ln2+O(DH)$. Sum weights of bins with exact multiplicities, using the rounded representatives for density and interval tests.
+
+Batch both digit/$v_2$ searches at $j=0$. Each sample pair and congruence pattern has fixed $Q_i,h_*$ independently of the tuple. Build the table once; make queries for the affine marked residues of every tuple. Sort by table/residue and merge, spooling each matched bin bucket and emitting it per query. Each bucket has $e^{O(DH)}$ bins. Sort by tuple and term, compute weight/interval sums and the cover per tuple; other-field means are independent of that tuple. Table width $me^{O(DH)}$ and query volume $Z^2We^{O(DH)}$ add, with the bin, term and tape factors below.
+
+For unrestricted images amplitude times covolume times count $O(X_0^r)$ is $e^{O(DH)}$, since $X_0/(CmU)=e^{O(DH)}$ and the widths are $\asymp CmUA,CmU\Delta$ with bounded regression. Thus rounding and Poisson errors are negligible. For fixed digits and $v_2$ the inverse map moves coefficients by $h_*e^{O(DH)}$ times their interval lengths. Two-value preimages are unique, hence count $O(s_0s_1)$. Derivative times rounding on the overlapping rectangles costs $h_*e^{O(DH)}$ in total, using normalized weights. Membership changes only in boundary strips of this relative width, whose weighted cost is $e^{O(H^2)}(h_*e^{O(DH)}+1/\min s_i)$. For one value integrate first along $v_1$: rounding t shifts $v_0=t-av_1$ by the same relative precision. For each $v_1$, at most $O(s_0)$ true t lie in the padded interval, and at most $O(1+h_*s_0e^{O(DH)})$ in a boundary strip. Integrating with the normalized weights bounds the errors as before; summing progressions costs at most $P'$ times these bounds. Residue tests always use exact residue keys.
+
+Compute densities and endpoints to $2^{-L_0^2}$, discarding Gaussian exponents exceeding $L_0^2$. For the model use saddle bisection and Riemann sums at mesh $h_*^2$, since finite integrands and derivatives are $e^{O(DH)}$ and normalizers are $\ge e^{-O(DH)}$. Guard brackets and divisions. The explicit constants below give $h_*S^{280}=o(\sqrt{h_*})$ for $S=e^{DH}$. Use margins $\asymp\sqrt{h_*}$ of total excess $o(1/L^2)$. An individual mean costs $e^{O(DH)}$ for unrestricted fields and $e^{kT+j\ln2+O(DH)}$ in this first phase with fixed coordinates.
+
+
+Once both cut counts reach $j_0=\min\{j:2^{2j}m\ge U\}$, replace their conditional Gaussians by uniform weights. Their standardized centers lie within $\pm H$ and widths are $O(H2^{-j_0})$, so relative weight change is $O(H^2 2^{-j_0})$ with negligible penalty error. Count exact pairs. For one observation at a, enumerate integers t in the projected interval for $t=v_0+av_1$, testing $|b_a+C(a-m)t|$ for squarefree J-smoothness by trial division. For each smooth t, count the admissible $v_1$ progressions in $I_1\cap(t-I_0)/a$ using integer floors and the root congruences. Without values count input residue classes in the two intervals. For two values sort smooth t lists by marked residues. Allowed $t_2$ obey
+$$
+t_1+\Delta l_1\le t_2\le t_1+\Delta u_1,\qquad
+ a t_1+\Delta(t_1-u_0)\le at_2\le a t_1+\Delta(t_1-l_0),
+$$
+where $I_i=[l_i,u_i]$. Monotone endpoints permit two forward scans. Divide the total count by $s_0s_1$. Lists have log length at most $\ln U-j\ln2+O(DH)$ at subleading cost per entry.
+
+## Time costs
+
+Set $S=e^{DH}$; $1<k,y<2$, $A\le S^7,B\le S^2,P_0,L\le S$. Put $f=D/k-(d-1)=O(1)$, $a=\ln A$. Then $\ln m=kT+k^2fDH+O(H)$ and $2\ln m+(d-1)a=2kT+(D/k)a+O(H)$. Hence $\ln X_0=2\ln m+(d-1)a+17\ln B+O(D+H)$ gives $\ln Y/\ln B-u(a)=17+o(1)$. Since $G'/H\to1/3$ and $\ln\phi''/H\to1$, the two inverse normalizers cost $2G(u(a))+(37/3+o(1))H$ in the logarithm. The switch has $(\ln U+\ln m)/2\le E(L)+(C_A+320)DH/2$. Fixing the digits and $v_2$ costs $2\ln Z+\ln W+O(H)\le E(L)+100DH$ before batched query costs. In (B) the amplitude ratio $YQB/S_0\le S^{100}$ follows from $Q\le C\Delta B^3$ and width $\asymp CmU\Delta$ before matching the at most three hit divisors. Since $1-\alpha\le1/D$, curvature and hit/Euler factors allow $C_L\le L^{150}$.
+
+At most $S^{50}$ terms use two labels, two points and hit choices. Inverse $Z_1Z_2\le S^5$ by the diagonal balance; root and threshold weights give term weights $\le S^{50}$. Unfixed moduli are $\le S^{20}$ and $X_0/(CmU)\le S^9$, so amplitude times count times covolume is $\le S^{70}$. Relative log rounding and inverse rescaling cost $h_*S^{20}$. Box and boundary/line factors, including $\le B^4$ progressions, cost $\le S^{50}$. The line support $O(s_0+As_1)$ cancels its $s_0^{-1}$ amplitude. The saddle Euler factors are $e^{O(u)}$, lengths and height powers $S^{o(1)}$, so model quadrature also fits these allowances. Aggregate error is $\le h_*S^{280}$.
+
+At depth j, length is $\le m2^j S^{C_h+50}$, and bin choices per marked value are $\le S^{C_h+100}$ after filtering. Grids at mesh $h_*^2$ have at most $S^{2C_h+10}$ points. Count bits $\le B+1$, keys polynomial in L. Tape-merge marked bins before combining them. Each field sum uses two bin loops and one grid, costing $\le S^{4C_h+300}$; then multiply the means. Merges, $S^{50}$ terms, at most $S^{110}$ enumerated residues and $S^{100}$ record cost fit $(4C_h+1600)DH$ beyond the width log. Unrestricted means omit $\ln m$; late scans replace it and the j term by $\ln U-j\ln2$. Bounded-argument Taylor series with scale reduction and bisection at $O(L^2)$ bits cost poly(L). Cover costs use a common dyadic mesh.
+
+Matrix size is $S^7$ by $S^3$, minor bits $\le S^5$, and log/recovery precision $\le S^{100}$ by the length and index bounds. Allow $S^{30}$ matrix calls, cubic schoolbook, series, fraction-free and continued-fraction loops on these sizes, plus full tape scans, within $S^{5500}$ per certificate. The rectangle log size is $\ln A+(\ln U+\ln m)/2+O(H)$. Charge checks separately. Allowances $(C_A+320)/2+4C_h+1800$ and $(C_A+320)/2+5600$ are below $2^{13}$, allowing $\exp(E(L)+2^{13}DH)$; $5\ln2<2k_0$.
+
+## Strict growth comparison
+
+Accepted level 3 result 24fc4739-7b64-40d2-869f-b251f6e412b5 states $2^{O(n/L(n)^\gamma)}$, $L(n)=\log_2(n+2)$, $\gamma=\log_2(12/11)/2$. Since the exponent is $o(n/L(n)^\gamma)$, the prior member $2^{n/L(n)^\gamma}$ gives containment, a little-o gap and level 4.
