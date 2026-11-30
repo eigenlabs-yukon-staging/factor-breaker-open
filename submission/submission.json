@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic factoring with axiswise FFT and a one-sided saddle guard",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet deterministic Mathlib TM2 computes Nat.minFac with Computability.encodeNat on all natural inputs, returning 2 on 0 and 1 on 1. For length n let L_n=(n+2) ln 2, H_n=ln L_n, D_n=(L_n/H_n)^(1/3), T_n=D_n^2 H_n. Logs ln are natural. For r in I=[2.20,2.23], put m_*=(2(3+r)/(3r^2))^(1/3), a_*=r*m_*^2, b_*=a_*/2, k(r)=m_*+a_* /(2m_*), U_F=(2m_*+a_*/m_*)/b_*, U_R=m_*/b_*. For H>100 define sigma_H(u)=u*lambda-integral_{100/H}^1 exp(lambda*v) dv/v, where lambda is the unique real with integral_{100/H}^1 exp(lambda*v) dv=u. Let D=(exp(H)/H)^(1/3), and q_0(r,H) be the unique root q in [1,1+ln(H)/H] of a_* q^2 D H=sigma_H(D U_F/q)+sigma_H(D U_R/q); use q_0=1 where undefined. Put F(H)=min_{r in I} k(r) q_0(r,H) for sufficiently large H. The worst-case time is O(exp(F(H_n) T_n + 130 D_n H_n)) with one absolute multiplicative constant. Level 5 strictly improves accepted Level 4 result 91594b3d-f913-46ef-8f41-9fac7942702f, which allows exp(F(H_n) T_n + C D_n H_n), with the same F and one arbitrary absolute C. Containment uses C>130, and exp(F(H_n) T_n+131 D_n H_n) is a common gap witness since D_n H_n diverges.",
       "score": {
-        "numerator": "0",
+        "numerator": "5",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "91594b3d-f913-46ef-8f41-9fac7942702f"
+    }
+  ]
 }
