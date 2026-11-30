@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic least prime factors in time 2^O(n^(3/4))",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet deterministic Mathlib TM2 computes Nat.minFac on every natural input, with Computability.encodeNat for input and output and the special outputs 2 on 0 and 1 on 1. For n the input encoding length its worst-case time is 2^{O(n^(3/4))}, meaning eventually at most 2^(C*n^(3/4)) for a fixed input-independent constant C. Level 5: strictly improves the exact accepted Level 4 bound 2^(c_* n/sqrt(L(n)) + O(a(n)*n/sqrt(L(n)))) of 236eeeef-4691-414e-bfe3-9e7e88a2ba9f, with L(n)=log_2(n+2), c_*=(2*pi/ln(2))*sqrt((2*log_2(6))/10)>0, and its certificate-defined a(n) tending to zero. The new class lies in the prior class and each new function is little-o of the same g(n)=2^(n/L(n)) in the prior class.",
       "score": {
-        "numerator": "0",
+        "numerator": "5",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "236eeeef-4691-414e-bfe3-9e7e88a2ba9f"
+    }
+  ]
 }
