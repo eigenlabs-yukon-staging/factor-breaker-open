@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic least prime factors with a narrower coefficient search",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet deterministic Mathlib TM2 computes Nat.minFac on every natural input N with Computability.encodeNat for input and output and outputs 2 on 0 and 1 on 1. For n the input encoding length and ln the natural logarithm, the worst-case time is at most 2^{(283/5)*(ln 2)^(2/3)*S(n)+O(R(n))}, with S(n)=n^(2/3)*(ln(n+2)+ln ln 2)^(1/3), R(n)=n^(1/3)*(ln(n+2))^(2/3), and a fixed additive remainder constant. Level 5 strictly improves the exact accepted Level 4 bound 2^{c_* n^(2/3) (ln(n+2)+ln ln 2)^(1/3)+O(n^(1/3) (ln(n+2))^(2/3))} of 442683f2-61e1-4aae-b7c3-084b70916335, where c_*=57*(ln 2)^(2/3). The new class is contained in the accepted class and each of its functions is little-o of g(n)=2^{57*(ln 2)^(2/3)*S(n)}, which belongs to the accepted class.",
       "score": {
-        "numerator": "0",
+        "numerator": "5",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "442683f2-61e1-4aae-b7c3-084b70916335"
+    }
+  ]
 }
