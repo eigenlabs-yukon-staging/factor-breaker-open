@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "name": "factor-breaker-open",
+  "tracks": [
+    {
+      "name": "main",
+      "description": "Any proved open-form deterministic factoring time bound; score = verified strict-improvement level over the fixed baseline 2^{o(n)} (level 0).",
+      "category": "math",
+      "mode": "pareto",
+      "promotionMode": "automatic",
+      "direction": "+",
+      "objectives": [
+        {
+          "name": "improvement_level",
+          "direction": "+"
+        }
+      ],
+      "paretoPolicies": {
+        "scoring": {},
+        "validity": {}
+      },
+      "editablePaths": [
+        "submission"
+      ],
+      "submissionAdmission": {
+        "version": 1,
+        "submissionReferencesEnabled": true
+      },
+      "setupCommand": [
+        "llm-verifier",
+        "intake",
+        "--root",
+        ".",
+        "--out",
+        ".yukon/work/intake.json"
+      ],
+      "benchmarkCommand": [
+        "python",
+        "finalize_score.py"
+      ],
+      "scorePath": ".yukon/score.json",
+      "maxSubmissionBytes": 262144,
+      "runner": {
+        "provider": "github-actions",
+        "workflow": "benchmark.yml",
+        "scoreArtifactName": "benchmark-score",
+        "maxConcurrentWorkflows": 2
+      }
+    }
+  ]
+}
