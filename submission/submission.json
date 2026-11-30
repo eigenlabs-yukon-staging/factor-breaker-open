@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic factoring with rounded Fourier fields and exact rank bounds",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet deterministic Mathlib TM2 computes Nat.minFac on all natural inputs, including 2 on 0 and 1 on 1, using Computability.encodeNat for input and output. With n the encoding length and L(n)=log_2(n+2), this machine runs in O(2^(14.73*n/sqrt(L(n)))), with fixed exponent coefficient 14.73 and unrestricted leading multiplier. Level 4: strictly improves the exact accepted bound 2^{O(n/L(n)^gamma)} of 24fc4739-7b64-40d2-869f-b251f6e412b5, where gamma=gamma_3=log_2(12/11)/2. The new class is contained in that class and all its functions are little-o of the same g(n)=2^(n/L(n)^gamma_3) in the accepted class.",
       "score": {
-        "numerator": "0",
+        "numerator": "4",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "24fc4739-7b64-40d2-869f-b251f6e412b5"
+    }
+  ]
 }
