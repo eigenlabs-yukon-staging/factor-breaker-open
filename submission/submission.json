@@ -1,17 +1,23 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic least prime factors with an exact rational-grid saddle",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet deterministic Mathlib TM2 computes Nat.minFac on every natural input with Computability.encodeNat for input and output and returns 2 on 0 and 1 on 1. For encoding length n use L_n=(n+2)*ln 2, H_n=ln L_n, D_n=(L_n/H_n)^(1/3) and T_n=D_n^2*H_n. All logarithms are natural unless stated. Running time is exp(E_star(L_n)+O(D_n*H_n)), meaning bounded by K*exp(E_star(L_n)+C*D_n*H_n) for absolute constants C,K independent of inputs. Define J(lambda) and P(lambda) as integrals of exp(lambda*t) and exp(lambda*t)/t on t in [1/2,1]. For a ratio xi set eta=4*(1+xi)^2/xi. For L sufficiently large take the unique lambda>=3 with J(lambda)^2*(J(lambda)*lambda-P(lambda))=eta*L. Put d_star=J(lambda)*xi/(2*(1+xi)). Use xi=(sqrt(193)-1)/16 and E_star(L)=(L/d_star)*(1+4*xi/3). Level 5 strictly improves accepted Level 4 result e5cb9688-b14b-49fb-8c7f-0ff615f91f78 with exact bound O(exp(2.57*T_n)) and identical T_n. The allowed prior member g(n)=exp(2.57*T_n) dominates every new member by a little-o gap. The new class is contained in the accepted class.",
       "score": {
-        "numerator": "0",
+        "numerator": "5",
         "denominator": "1"
       },
       "evidence": [
         "proof.md"
       ]
-    }
+    },
+    "The known-order splitter used in the proof is independently a uniform deterministic finite-alphabet Mathlib TM2 algorithm on binary inputs N and M. If N is an odd composite and M is a positive even integer divisible by p-1 for every prime p dividing N, it returns a proper nontrivial divisor of N. For n the binary length of N and b the binary length of M it runs in time exp(O(sqrt(n)*ln(n+2)))*(1+b)^2, with absolute constants independent of N and M."
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "e5cb9688-b14b-49fb-8c7f-0ff615f91f78"
+    }
+  ]
 }
