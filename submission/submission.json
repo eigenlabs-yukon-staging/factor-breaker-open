@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic least prime factors with an algebraic and a rational norm",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet deterministic Mathlib TM2 computes Nat.minFac on every natural input with Computability.encodeNat, returns 2 on 0 and 1 on 1, and takes O(exp(1.880 T_n)) steps with one absolute constant. Here L_n=(n+2) ln 2, H_n=ln L_n, D_n=(L_n/H_n)^(1/3), and T_n=D_n^2 H_n, for encoding length n and natural logarithms. Level 4 strictly improves accepted Level 3 24fc4739-7b64-40d2-869f-b251f6e412b5, whose exact bound is 2^{O(n/L(n)^gamma)} with L(n)=log_2(n+2), gamma=log_2(12/11)/2. The new class is contained in the old class and its members are little-o of the common witness 2^{n/L(n)^gamma}.",
       "score": {
-        "numerator": "0",
+        "numerator": "4",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "24fc4739-7b64-40d2-869f-b251f6e412b5"
+    }
+  ]
 }
