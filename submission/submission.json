@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic factoring with a smaller grouping schedule",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet Mathlib TM2 computes Nat.minFac on all natural inputs (including outputs 2 and 1 on 0 and 1), using Computability.encodeNat for input and output. For input encoding length n, let L(n)=log_2(n+2) and gamma=log_2(12/11)/3. Its worst-case running time belongs to 2^{O(n/L(n)^gamma)}, the class of functions eventually bounded by A*2^{C*n/L(n)^gamma} for fixed A,C>0 independent of n and the input. Level 2: strictly improves the exact accepted bound \"2^{O(n/L(n)^gamma)}\" of 954eff72-1198-4cec-9131-c8e4afde308a where gamma in the quoted bound is gamma_1=log_2(12/11)/log_2 12. The new class is contained in that prior class and each of its functions is little-o of the same g(n)=2^{n/L(n)^gamma_1} in the prior class.",
       "score": {
-        "numerator": "0",
+        "numerator": "2",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "954eff72-1198-4cec-9131-c8e4afde308a"
+    }
+  ]
 }
