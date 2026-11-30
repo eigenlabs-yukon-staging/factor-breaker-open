@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic least prime factors in exp(2.201285 T_n) time",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet deterministic Mathlib TM2 computes Nat.minFac on every natural input with Computability.encodeNat for input and output and returns 2 on 0 and 1 on 1. For encoding length n use L_n=(n+2)*ln 2, H_n=ln L_n, D_n=(L_n/H_n)^(1/3) and T_n=D_n^2*H_n. All logarithms are natural unless stated. Running time is O(exp(2.201285*T_n)) with one absolute multiplicative constant. The accepted comparator 7bd15e36-9b6e-430f-ac1c-cc5cce27f2d5 has exact Level 4 class O(exp(E_min(L_n)+41*D_n*H_n)) with identical L_n, H_n, D_n, T_n. Define J(lambda) and P(lambda) by integrals of exp(lambda*t) and exp(lambda*t)/t for t in [1/2,1]. For xi in [4/5,41/50] let eta=4*(1+xi)^2/xi, take the eventual unique lambda>=3 with J(lambda)^2*(J(lambda)*lambda-P(lambda))=eta*L, and set d_star=J(lambda)*xi/(2*(1+xi)). Let E_min(L) be the minimum of (L/d_star)*(1+4*xi/3) on that interval. E_min(L_n)/T_n eventually exceeds 2.5, so the new class is contained and every member is little-o of the old upper envelope. This proves Level 5.",
       "score": {
-        "numerator": "0",
+        "numerator": "5",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "7bd15e36-9b6e-430f-ac1c-cc5cce27f2d5"
+    }
+  ]
 }
