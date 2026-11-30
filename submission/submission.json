@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "An explicit exponent for deterministic factoring",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform deterministic finite-alphabet Mathlib TM2 computes Nat.minFac on every natural input, including 2 on 0 and 1 on 1, using Computability.encodeNat for input and output. With n the encoding length and L(n)=log_2(n+2), its worst-case time is O(2^(2^31*n/sqrt(L(n)))), with fixed exponent coefficient 2^31 and unrestricted leading multiplicative constant. Level 5: this class is contained in the exact accepted bound 2^{O(n/sqrt(L(n)))} of a0a3b116-e3a1-4dfb-80ad-46142c480013, whose exponent coefficient is arbitrary. The single function g(n)=2^((2^31+1)*n/sqrt(L(n))) belongs to the accepted class and every function in the new class is little-o of g.",
       "score": {
-        "numerator": "0",
+        "numerator": "5",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "a0a3b116-e3a1-4dfb-80ad-46142c480013"
+    }
+  ]
 }
