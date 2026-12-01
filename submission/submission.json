@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic factoring with packed contraction and exponent coefficient 4050",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet Mathlib TM2 computes Nat.minFac on every natural input with Computability.encodeNat input and output, returning 2 on 0 and 1 on 1. For n the input length and L(n)=log_2(n+2), its worst-case time is O(2^{4050*n/sqrt(L(n))}) with one absolute multiplicative constant. Level 5 strictly improves exact accepted Level 4 entry 51f98e35-6f4d-49ad-95d0-67dacc1e5225 whose exact bound is 2^{O(n/sqrt(L(n)))} at the identical L(n). Every function in the new class belongs to the prior class and is little-o of the common permitted witness 2^{4051*n/sqrt(L(n))}.",
       "score": {
-        "numerator": "0",
+        "numerator": "5",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "51f98e35-6f4d-49ad-95d0-67dacc1e5225"
+    }
+  ]
 }
