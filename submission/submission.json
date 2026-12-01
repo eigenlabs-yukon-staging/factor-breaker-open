@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Short-lattice factoring with explicit seven-product CRT shifts and compressed scan and centered-log gap and .895 cutoff and a 12.81 clock",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet deterministic Mathlib TM2 computes Nat.minFac with Computability.encodeNat on all natural inputs, returning 2 on 0 and 1 on 1. For length n let L_n=(n+2) ln 2, H_n=ln L_n, D_n=(L_n/H_n)^(1/3), T_n=D_n^2 H_n. Logs ln are natural. Let k=2*(10/27)^(1/3), m_*=k/2, a_*=3m_*^2, b_*=a_*/2, U_F^0=4m_*/b_*, and U_R^0=m_*/b_*. For H>100 put D=(exp(H)/H)^(1/3) and theta=.895/D. Define sigma_H(u)=u*lambda\u2212integral_theta^1 exp(lambda*v) dv/v, where lambda uniquely solves integral_theta^1 exp(lambda*v) dv=u, whenever 0<theta<1. Let q_0(H) be the unique q in [1,1+ln(H)/H] satisfying a_* q^2 D H=sigma_H(D U_F^0/q)+sigma_H(D U_R^0/q), and use q_0=1 where undefined. The worst-case time is O(exp(k q_0(H_n) T_n + 12.81 D_n H_n)) for one absolute multiplicative constant. Level 4 strictly improves accepted Level 3 24fc4739-7b64-40d2-869f-b251f6e412b5, with bound 2^{O(n/L(n)^gamma)}, L(n)=log_2(n+2), gamma=log_2(12/11)/2. The new exponent is little-o of its scale and the common gap witness is 2^{n/L(n)^gamma}.",
       "score": {
-        "numerator": "0",
+        "numerator": "4",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "24fc4739-7b64-40d2-869f-b251f6e412b5"
+    }
+  ]
 }
