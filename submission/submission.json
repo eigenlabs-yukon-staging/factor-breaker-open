@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic factoring with conditional matching counts and coefficient 12.135",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet Mathlib TM2 computes Nat.minFac on every natural input with Computability.encodeNat input and output, returning 2 on 0 and 1 on 1. For n the input length and L(n)=log_2(n+2), its worst-case time is O(2^{(2427/200)*n/sqrt(L(n))}) with one absolute multiplicative constant. Level 4 strictly improves exact accepted Level 3 entry 24fc4739-7b64-40d2-869f-b251f6e412b5 with bound 2^{O(n/L(n)^gamma_3)} at gamma_3=log_2(12/11)/2. Every function in the new class belongs to the prior class and is little-o of the common permitted witness 2^{n/L(n)^gamma_3}.",
       "score": {
-        "numerator": "0",
+        "numerator": "4",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "24fc4739-7b64-40d2-869f-b251f6e412b5"
+    }
+  ]
 }
