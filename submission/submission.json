@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic factoring with an explicit vanishing rank-margin profile",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform deterministic finite-alphabet Mathlib TM2 computes Nat.minFac with canonical Computability.encodeNat input and output, giving 2 and 1 at zero and one. For n=input length, L(n)=log_2(n+2), kappa=(3*pi/(10*ln(2)))*sqrt(30*log_2(6)), and d(n)=2^(-j(n)) from the bounded binary rank-certificate sizes in the proof, its time is eventually at most 2^((kappa+C*d(n))*n/sqrt(L(n))) for an absolute C. Level 5 strictly improves exact accepted Level 4 entry dc8f7b4c-5e30-47b6-b48a-ed6aae8302ec with O(2^((5993/500)*n/sqrt(L(n)))); the unit-prefactor function of the prior class is a common dominating witness.",
       "score": {
-        "numerator": "0",
+        "numerator": "5",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "dc8f7b4c-5e30-47b6-b48a-ed6aae8302ec"
+    }
+  ]
 }
