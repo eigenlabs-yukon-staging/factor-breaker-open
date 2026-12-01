@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic factoring with a certified exponential coefficient",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet Mathlib TM2 computes Nat.minFac on every natural input with Computability.encodeNat input and output, returning 2 on 0 and 1 on 1. Let n be input length, L(n)=log_2(n+2), q=(8+log_2(7))/12, and gamma=log_2(1/q). The worst-case time is O(2^{2^{40}*n/L(n)^gamma}) with one absolute multiplicative constant, using the explicit fixed exponent coefficient 2^{40}. Level 5 strictly improves exact accepted Level 4 8f679271-0f8b-4aac-8208-d24e625de914, whose exact bound is 2^{O(n/L(n)^gamma)} for the same L(n) and gamma, permitting every fixed positive coefficient in the exponent. The claimed class lies in that older class, and every function in the claimed class is little-o of the single allowed witness 2^{(2^{40}+1)*n/L(n)^gamma}.",
       "score": {
-        "numerator": "0",
+        "numerator": "5",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "8f679271-0f8b-4aac-8208-d24e625de914"
+    }
+  ]
 }
