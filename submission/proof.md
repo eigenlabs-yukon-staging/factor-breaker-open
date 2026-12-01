@@ -1,12 +1,204 @@
-# Baseline B0: 2^{o(n)}, level 0
+# Deterministic factoring with shared mode group tables
 
-This is exactly the admitted literature theorem B0 in protected baseline.md
-(Rudich and Rousseau, 2610.00600v1), with its pinned source and input/model
-convention: one machine M computing Nat.minFac on every natural input, every
-stack alphabet finite, and for every k >= 1 a constant C_k with
-T_M(n) <= C_k 2^{floor(n/k)}. That is the class 2^{o(n)}.
+Let $L(n)=\log_2(n+2)$ for input bit length n. One uniform deterministic finite-alphabet Mathlib TM2 computes Nat.minFac with time $O(2^{540n/\sqrt{L(n)}})$, with canonical Computability.encodeNat on input and output. The coefficient 540 is fixed, and the outer multiplicative constant is absolute. We use a direct multiplication network and the quantitative Boolean contraction theorem.
 
-It strictly improves O(2^n): 2^{o(n)} is contained in O(2^n) (k = 1), and the
-witness g(n) = 2^n satisfies f = o(g)
-for every f in 2^{o(n)}, since f(n) <= C_k 2^{n/k} gives f(n)/2^n -> 0.
-This entry claims level 0 because it is B0; it is not an advance.
+## 1. Divisor-prefix queries
+
+For $N≥2$ of length n, try factor lengths $k=2,\ldots,\lceil n/2\rceil$. For each k count pairs $xy=N$ with x of exactly k bits and y of at most $n-k+1$ bits. The latter bound holds for every divisor x of length k because $x≥2^{k-1}$ and $N<2^n$. A composite N has a proper factor $≤\sqrt N$, so at least one query succeeds, and if none succeeds return the prime N. At the first successful k, find the least such x by high-bit prefix tests within that length, retaining a zero next bit exactly when its count is positive. A positive count always leaves an extension. The least factor greater than one is prime. Every pair contributes at most one count for its x, so the ring $\mathcal R=\mathbb Z/(2^{n+1})\mathbb Z$ recovers the count exactly. The length and prefix tests together use at most 2n queries. Return 2 and 1 separately at inputs zero and one.
+
+## 2. A fused multiplication network
+
+Let $h_1=1+\lceil\log_2(n+2)\rceil$ and $b_{max}=\lfloor\log_2 h_1\rfloor$. Choose the least $J=2^\alpha3^\beta$ with $\alpha≥1$, $1≤\beta≤b_{max}$ and $h_1J^2≥(h_1+1)n$. Enumerate β and find each minimum α by integer tests. Then $J^2=(1+o(1))n$. Indeed $θ=\log_2 3$ is irrational by unique factorization. For any fixed $δ>0$, pigeonhole on fractional parts of $0,θ,\ldots,mθ$ with $m>1/δ$ gives a positive d whose distance $η$ from an integer is in $(0,δ)$. The first $1+\lfloor1/η\rfloor$ multiples of $dθ$ have circular gaps at most η, since they progress by $η$ or $-η$ modulo one. Translating all their indices by one makes the corresponding β positive. For sufficiently large n these finitely many β occur below $b_{max}$, and their powers of 3 are small enough that the restriction $\alpha≥1$ leaves the nearby choices. Thus the multiplicative gap is at most $2^δ$ eventually for each δ. The lower square threshold and $h_1\to\infty$ prove the claim. Split the factors of J into two integers a,b for the transform layout. Assign every prime factor 2 or 3 to the smaller product, so their ratio remains at most 3 and both are $O(\sqrt J)$. These operations use binary integers.
+
+Let $w_0=\lceil(n+1)/(J-1)\rceil$ and $B=2^{w_0}$. For a query of length k, allocate $\lceil k/w_0\rceil$ potential digits to x and $\lceil(n-k+1)/w_0\rceil$ to y. Their sum is at most $\lceil(n+1)/w_0\rceil+1≤J$. Pad to J slots, with local bit checks for both bounds, the top bit of x and the queried prefix. Put $t=J$, $M=2^{2t}-2^t+1$, $\mathcal S=\mathbb Z/M\mathbb Z$ and $\omega=2^6$ there. The modulus is odd and prime to 3 since t is even; J is a unit. The factorization of $2^{3t}+1$ gives $2^{3t}=-1$ in the ring, hence $\omega^J=1$ and $\omega^{J/2}=-1$. Also $w=\omega^{J/3}=2^{2t}=2^t-1$ satisfies $1+w+w^2=0$.
+
+For $0<k<J$, if the two-adic valuation v of k is below that of J, shifting $\sum_{j<J}\omega^{kj}$ by $J/2^{v+1}$ multiplies it by $-1$, so it vanishes. Otherwise use the three-adic valuation v of k, below that of J, and shift by $J/3^{v+1}$. This multiplies the same sum by w or $w^2$. Thus the sum equals each of its products by $w,w^2$, so three times the sum is zero. Invert 3 to conclude zero. These identities for $\omega$ and its inverse prove Fourier inversion after multiplying by $J^{-1}$. After pointwise products the inverse is cyclic convolution by the same identity. Padding makes it ordinary convolution, whose coefficients are at most $J(B-1)^2<M$ eventually since $w_0≤J(1-1/(h_1+1))+O(1)$ and $2w_0+\log_2 J<2J-1<\log_2 M$ eventually. An exact check may use trial division for the finitely many exceptional sizes. Hence canonical residues recover the actual coefficients.
+
+Write $j=r+as$ and $k=u+bv$, with $r,v<a$, $s,u<b$. For each r one first-layer gate computes both operands' values $F^x_{r,u}=\sum_{s<b}x_{r+as}\omega^{asu+ru}$ and $F^y_{r,u}$ for all u, starting with the local checked free digits. For each u one middle gate receives these two families from all r and forms
+$$
+ X_{u,v}=\sum_{r<a}F^x_{r,u}\omega^{brv},\quad
+ Y_{u,v}=\sum_{r<a}F^y_{r,u}\omega^{brv},\quad
+ Z_{u,v}=X_{u,v}Y_{u,v}.
+$$
+Thus X,Y are the two forward transforms by expansion of jk modulo J. This gate also forms the first inverse layer, sending $I_{u,k}=\omega^{-uk}\sum_{v<a} Z_{u,v}\omega^{-bvk}$ to the final gate indexed by $k<a$. The final gate receives these fields for all u and outputs $J^{-1}\sum_{u<b}I_{u,k}\omega^{-aul}$ for each $l<b$, at coefficient position $k+al$. Expanding $(u+bv)(k+al)$ proves the inverse formula. Thus a single group of b middle gates performs the two second forward layers, the pairwise products and the first inverse layer with internal computations. Every gate uses a fixed polynomial number of operations on binary field values. The receive and send indices are explicit from a,b,J.
+
+Put the carry checks for all positions $k+al$ into their final transform gate k. For each position j this gate receives $c_j$ and checks the digit of $c_j+\mathrm{coeff}_j$ modulo B against N. It sends $c_{j+1}=\lfloor(c_j+\mathrm{coeff}_j)/B\rfloor$ to the gate for the next position. Set $c_0=c_J=0$ locally. For the true coefficients, $\mathrm{coeff}_j≤J(B-1)^2$, and the updates imply $c_j≤J(B-1)$ by induction since $(B-1)+(B-1)^2=B(B-1)$. Thus every carry link uses $w_0+\lceil\log_2(J+1)\rceil=J+o(J)$ bits as an upper bound, and encodings outside the stated range are rejected.
+
+The first and middle transform fields are uniquely determined by the two input digit strings, independently of all carries. With those fixed, the values indicated by the carry links are uniquely determined in increasing position order, even when the enlarged gates form a cycle as a graph. Summing the digit identities after multiplication by $B^j$ telescopes, so satisfying all the checks gives product N. Conversely the recurrence gives the base-B expansion of the product, and if it equals $N<B^J$ the computed final carry is zero. Hence every qualifying pair uniquely contributes one, giving the required count.
+
+A Boolean bit edge transports one bit along one of the bounded-width fields just described. Each gate is the predicate that checks its incoming field representations and recomputes and compares the outgoing fields, including local constraints. For each actual free input bit add a single unary vertex with constant tensor 1 and its own edge to the respective first gate. This makes every free bit a Boolean summation variable. Local fixed padding uses prescribed constants at the appropriate gate, not unconstrained bits. The greedy split assigns at least one prime factor to each of a and b, since J has at least two factors. As a≥2, consecutive carry positions occur at distinct gates modulo a, so there are no self-loops. All local checks operate on their port bits by fixed-polynomial binary arithmetic. The graph description and port lists are computed in polynomial time from the parameters and the query.
+
+There are $3J$ residue fields and at most J carry fields. Add at most $n+1$ free input bit edges. Each residue or carry field has $O(J)$ bits, so the edge count is $O(J^2+n)=O(n)$. Each gate has $O(\sqrt J)$ fields of $O(J)$ bits, and thus degree $O(J^{3/2})=O(n^{3/4})$. Put the first and final gate collections on one side, and the middle collection and unary input vertices on the other. Only the carry links lie within a side. Subdivide each carry bit edge with an equality vertex on the other side, preserving satisfying assignments bijectively. From $J^2=(1+o(1))n$ and the bounds $2J$ per residue, $J+o(J)$ per carry, and $n+1$ free bit edges, the resulting root has at most $(9+o(1))n$ edges. Its maximum degree is $O(n^{3/4})$. Between a fixed pair of gates there are at most two residue fields, so its maximum parallel multiplicity is $O(J)=O(n^{1/2})$. Each equality vertex has two distinct neighbors, and each unary input bit has its own vertex. The description is polynomial in n. The same network proof applies to every allowed query. Over $\mathcal R=\mathbb Z/2^{n+1}\mathbb Z$, its contraction equals the count reduced modulo $2^{n+1}$. Since the count is at most $2^n$, its canonical representative is the exact count. The odd composite transform modulus is used only inside individual gates and has no connection to the even coefficient ring of the contraction.
+
+## 3. Deterministic contraction and the bit model
+
+The starting method is Theorem D.1 of OpenAI, *The Exponential Time Hypothesis is False*, revised 25 October 2026, in the [pinned theorem source](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex#L24) and the [pinned contraction proof](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-contraction.tex). Its hypotheses for fixed positive constants $C,A,b$ are a bipartite Boolean bit-edge network with at most $Cs$ edges, degree at most $\lceil s^{9/10}\rceil$, polynomially many vertices, description length $\mathcal L$, entries in $(\mathbb Z/2^{P_0}\mathbb Z)[V]/(V^{\ell})$ with $1\le P_0,\ell\le Cs$, and uniform entry time $(s+\mathcal L)^b2^{A s^{9/10}}$ and space $(s+\mathcal L)^b$. The original theorem gives a deterministic bit algorithm of time $(s+\mathcal L)^{O(1)}2^{O(s/\sqrt{\log s})}$ and space $(s+\mathcal L)^{O(1)}$. Take $s=n$, $P_0=n+1$, $\ell=1$, and fixed constants large enough for the network and entry bounds above. As $3/4<9/10$, the degree condition holds eventually. Any exceptional lengths can use trial division. Section 4 gives a modified contraction with the stronger explicit clock for this particular degree and multiplicity regime. All construction, ring operations, and entry evaluations have charged bit costs. In particular the diagonal carry recurrence is checked by local Boolean predicates and is independent of the coefficient ring. Multiplying the bound by the at most $2n$ prefix and length queries preserves it.
+
+Section 4 bounds tape operations for the modified algorithm. Construction, arithmetic and description data have polynomial bit length, and large intermediate tables use sequential streams with charged sorting and joins. The program uses fixed tapes and binary counters, uniformly for every input. A finite set of exceptional lengths can use trial division.
+
+For each tape use two TM2 stacks with a finite tape alphabet. One holds the symbols to the left of the head and the other holds the head symbol and the symbols to its right, each nearest first. An absent symbol reads blank. When writing and moving right, pop the old head if present and push the written symbol to the left stack. When writing and moving left, pop the old head if present, push its new symbol to the right stack, and then push the old nearest left symbol (or blank) to the right stack as the new head. Stationary writes only change the top of the right stack. Each tape transition is therefore simulated by a fixed bounded number of finite instructions. Tape controls and the few currently exposed symbols form a finite state, the instruction blocks use finitely many labels, and transition blocks end in goto or halt. Induction on transitions proves simulation with fixed time overhead. Use separate Boolean input and output stacks, pop the least-significant-bit-first input into the chosen binary tape representation, and push the output from most to least significant after discarding high zeros. Empty all work stacks, restore the initial internal state with load, and halt with the output stack alone. This is the Mathlib haltList configuration, and with identity Boolean encodings gives TM2ComputableInTime. I/O and cleanup are bounded by a polynomial multiple of the running time. Return 2 and 1 at zero and one.
+
+## 4. Proof of the contraction bound used in Section 3
+
+This is a reconstruction of the method in the cited Appendix D specialized to the scalar coefficient ring required here. Write $s=n$, $\lambda=\lceil\log_2 s\rceil$, and $H=\lceil s/\lfloor\sqrt{\lambda}\rfloor\rceil$. All assertions below are for sufficiently large $s$. The finite set of earlier lengths can be handled by directly enumerating candidate factors. The cutoff for the algorithm can equivalently be implemented by testing the relevant integer parameter inequalities and falling back to trial division if any fails.
+
+### 4.1. Arithmetic and recursion parameters
+
+Let $e=4\lambda$. Find an irreducible monic polynomial of degree e over $\mathbb F_2$ by enumerating the binary candidates and testing divisibility by all monic polynomials with degrees between 1 and $\lfloor e/2\rfloor$. There exists an irreducible of every positive degree by the finite-field existence theorem, and the enumeration costs $2^{O(e)}=\operatorname{poly}(s)$. Lift the same binary coefficients to a monic integer polynomial f and set
+$$
+ \mathcal O=\mathbb Z_{(2)}[U]/(f),\qquad F=\mathbb Q[U]/(f),\qquad \mathcal O_p=\mathcal O/(2^p).
+$$
+Here $\mathbb Z_{(2)}$ consists of rationals of odd denominator. The monic reduction of f is irreducible, so Gauss's lemma makes F a field. Use the basis $1,U,\ldots,U^{e-1}$ and coordinatewise divisibility by $2^j$. For a nonzero field element write $\nu$ for the minimum 2-adic valuation of its coordinates. It is additive on products: after removing the minimum powers of two, the reductions are nonzero in the field $\mathcal O/2\mathcal O$, whose product is nonzero. In particular any element of valuation zero is a unit in $\mathcal O$, since its multiplication matrix has determinant odd in $\mathbb Z_{(2)}$. In $\mathcal O_p$, multiply and reduce in the monic polynomial basis and invert units by solving modulo two and lifting an inverse via $x\gets x(2-ux)$. These operations and binary integer arithmetic cost polynomial bit time and space in $s+p$. The $2^e$ distinct binary coordinate vectors have unit pairwise differences. Degree-bounded polynomial interpolation over $\mathcal O_p$ at any number of distinct such points works by the product Lagrange formulas, computing only unit inverses.
+
+A call at depth d carries a bipartite network with M edges, desired precision p, and tensor entries given by algorithms. Each tensor description records the precision at which it was created; later it supplies the canonical residues of the coordinates of precisely that original precision, evaluated from its original stored description. When the same tensor is reused at greater working precision, the same coordinate integers are used, without changing which lifts they represent in $\mathcal O$. This preserves the old contraction modulo the old precision. The root tensors have precision $n+1$, scalar residues zero or one. Isolated vertices may be directly multiplied into the value of the remaining network. Their entry evaluation obeys the same cost bound as the other vertices below.
+
+At a call with $M\le H$, enumerate the $2^M$ bit assignments and sum their tensor products in $\mathcal O_p$. Otherwise let $r=32$, $\epsilon=1/30$ and set
+$$
+ u_d=\lfloor\epsilon\lambda/6^d\rfloor,\quad
+ a_d=\sum_{j=0}^d(u_j+\tau),\quad \tau=16\lceil\log_2(\lambda+2)\rceil,\quad
+ a_{-1}=0,\quad B_d=2^{a_d},\quad Q_d=r^{2a_d}.
+$$
+Every child will have at most $(501/8000)M$ edges, with degree $O(s^{3/4})$ and maximum parallel multiplicity $O(s^{1/2})$ along each active path. The root obeys those last two bounds. Since $501/8000<1/8$, the weaker edge bound $M\le Cs8^{-d}$ and $M>H$ imply $d\le(\log_2\lambda)/6+O(1)$. In this range $\lambda/6^d\ge c\lambda^{1/2}$ for some constant $c>0$, since $6<2^3$. Thus $u_d\to\infty$ uniformly, and $u_d\le M$ eventually. More precisely $u_d\ge\lambda/(31\cdot6^d)$ uniformly, because $1/30>1/31$ and the quantity before flooring tends to infinity uniformly. Write $a=a_d$, $B=B_d$, $Q=Q_d$. Summing the valuation budget gives $a\le(6/5)\lambda/30+O((\log(\lambda+2))^2)=\lambda/25+O((\log(\lambda+2))^2)$. In particular $a\le(41/1000)\lambda$ eventually. Therefore the same $B=O(s^{41/1000})$ and $Q=O(s^{41/100})$ estimates hold. A child vertex newly introduced by packing has at most $2B$ ports, which cannot increase either degree or maximum parallel multiplicity beyond the stated asymptotic bounds. These statements close inductively using the packing bound below.
+
+### 4.2. Packing the ports
+
+Label every vertex on each side by a word in $[r]^a$. For a pair $\gamma$ of words, let $N_\gamma$ count edges with those endpoint labels. Let $\Delta$ and $\mu$ be the actual maximum degree and parallel multiplicity of the current graph. Under independent uniform labels,
+$$
+ \mathbb E\sum_\gamma (N_\gamma-M/Q)^2\le 2M\mu+2M\Delta/\sqrt Q .
+$$
+The expansion over ordered edge pairs subtracts $1/Q$ from the probability that their ordered endpoint labels agree. Disjoint pairs have zero contribution. Pairs sharing exactly one endpoint have agreement probability $1/r^a=1/\sqrt Q$ and there are at most $2M\Delta$ of them. Pairs sharing both endpoints, including each self-pair of an edge with itself, have agreement probability one and number at most $M\mu$. Assign the vertices one at a time, each time choosing the label that minimizes the conditional expectation of this sum of squares. There are polynomially many possible labels. Each conditional probability can be computed exactly by enumerating pairs of edges and comparing the outcomes at their at most four endpoints; the possible labels of the still-unassigned endpoints are independent and uniform. Since each expectation is the average over all choices for the next label, the final sum of squares $V$ is at most $2M\mu+2M\Delta/\sqrt Q$.
+
+Partition the Q ordered label pairs according to their unordered pair of symbols in each coordinate. For a class $\mathcal C$ with b differing coordinates there are $k_\mathcal C=2^b\le B$ orientations; each corresponds to one ordered label pair. Pad each orientation within $\mathcal C$ to $P_\mathcal C$ slots, the largest load of an orientation in this class rounded up to a multiple of B. Leave classes of load zero empty. The size of all padded slots satisfies
+$$
+ \sum_\mathcal C k_\mathcal C P_\mathcal C
+ \le M+BQ+2\sqrt{BQ V}.
+$$
+Indeed write each orientation load as $M/Q+d_\gamma$. For its class, the difference of the maximum load and the average load is at most twice $\max_{\gamma\in\mathcal C}|d_\gamma|\le 2(\sum_{\gamma\in\mathcal C}d_\gamma^2)^{1/2}$. Sum $k_\mathcal C$ times these errors by Cauchy–Schwarz and use $\sum_\mathcal C k_\mathcal C^2\le BQ$. Rounding adds at most $BQ$. Uniformly at active calls,
+$$
+ BQ=O(s^{451/1000}),\qquad BQ\mu=O(s^{951/1000}),
+ \qquad B\sqrt Q\,\Delta=O(s^{249/250}),
+$$
+with all exponents below 1, so $BQ=o(M)$ and $BQV=o(M^2)$ since $M>H$. The padded size is therefore at most $(1001/1000)M$ eventually.
+
+In each class fill the packets using $B/k_\mathcal C$ padded slots from each orientation per packet, as many times as needed. This partitions the padded slots because $P_\mathcal C$ is a multiple of B. Within a packet, the bit for coordinate j records the orientation if the unordered symbols differ and indexes copies if they agree. For a differing pair, the zero bit selects the first symbol on the first side and the second symbol on the second side. Real edge endpoints have the same slot index. There are at most $(1001/1000)M/B$ packets. Separately, the number of real ports on either side with a given symbol in a specified coordinate is bounded by $M/r+\sum_\gamma|d_\gamma|\le M/r+\sqrt{QV}$. Since $\sqrt{QV}=o(M)$ and r is fixed, this is at most $(1001/1000)M/r$ eventually. These real-port bounds suffice for child size, without a uniform padded load among all classes. The packet construction uses polynomial bit time and space by direct enumeration of all label pairs and their slots.
+
+### 4.3. An integral interpolation description
+
+Use $S=\{-B,\ldots,B-1\}$, $\chi(T)=\prod_{t\in S}(T-t)$ and $\alpha=2^{a+1}$. Within one packet put
+$$
+ W_{xy}(T)=\frac{\chi(T)}{\chi'(0)(T-y+x)}
+$$
+for row and column slots x and y, restricted to real ports, and use zero between packets. The indicated linear factor cancels, so this is a degree-$2B-1$ polynomial. At zero the matrix is identity on the original matched edge slots. Give each row and column port its own independent Boolean variable, respectively Y and X. If A(Y), B_0(X) are the products of lifted row and column tensors, the polynomial
+$$
+ F_0(T)=\sum_{X,Y} A(Y)B_0(X)
+  \prod_{x}\bigl(Y_x(W(T)X)_x+(1-Y_x)(1-(W(T)X)_x)\bigr)
+$$
+has degree at most $M(2B-1)$; $F_0(0)$ is the original contraction of the lifted entries. The displayed expression defines the polynomial and will be evaluated at interpolation points by the recursive method below, using no enumeration of all these term assignments at an active node.
+
+For every $t\in S$, $W_{xy}(t+\alpha z)$ has coefficients in $\mathcal O$. In the numerator, a factor for $q\ne t$ is divisible coefficientwise by $2^{\nu(t-q)}$, and the t factor is $\alpha z$. Because S is a complete residue system modulo $\alpha$, the valuations of the differences from t other than zero form the same multiset as the differences from zero. Their sum is $\nu(\chi'(0))$, and each is at most a. If the canceled factor is the t factor, divide all remaining factors by their respective powers of two. Otherwise the t factor remains and supplies more powers of two than the one omitted difference requires. In both cases divide by the odd part of $\chi'(0)$ using a unit inverse. This also gives a polynomial bit-time formula for residues $W_{xy}(t+\alpha z)$ at any supplied $z\in\mathcal O_p$: compute and reduce the products of the linear factors after the divisions. Thus $F_0(t+\alpha z)$ is an integral polynomial for all the local interpolation centers t.
+
+At each nonzero t put $i=\nu(t)$, choose $h=\lceil M/(u_d-1)\rceil$, multiplicity $q_t=h\max(0,u_d-i)$, and $D_t=B/2^i$. For $0\le i<u_d$ there are exactly $B/2^i$ centers of valuation i in this residue grid. Hence the total degree of the Hermite constraints is
+$$
+ \sum_{t\ne0}q_t
+ =Bh\sum_{i=0}^{u_d-1}(u_d-i)2^{-i}
+ =Bh(2u_d-2+2^{1-u_d})>2BM .
+$$
+The last inequality uses the chosen h. The geometric identity follows by summing the finite geometric series and its first moment. Thus the degree allowance exceeds $M(2B-1)$. Also $q_t\le hu_d\le 3M$ for $M\ge u_d\ge2$, by $h\le M/(u_d-1)+1$. The local precisions are
+$$
+ p_t=p+6hD_t+3M(a+1)\qquad(q_t>0).
+$$
+We next show how these suffice to recover $F_0(0)$ modulo $2^p$, when the coefficients of $F_0(t+\alpha z)$ are known modulo $2^{p_t}$ for all positive multiplicities.
+
+For each such t put $E_t(T)=\prod_{q\in S\setminus\{0,t\}}((T-q)/(t-q))^{q_q}$. By Hermite interpolation the answer over F is
+$$
+ F_0(0)=\sum_{t:q_t>0}E_t(0)
+ \Big[F_0(t+\alpha z)/E_t(t+\alpha z)\Big]_{<q_t}\Big|_{z=-t/\alpha}.
+$$
+Indeed, with 0 replaced by T and $-t/\alpha$ replaced by $(T-t)/\alpha$, the corresponding polynomial has the specified jets at all the centers and degree below $\sum q_t$. The degree of the difference from $F_0$ is below that sum, while the product of all center powers divides it. Consequently the difference is zero. Each factor in $E_t(t+\alpha z)$ is a power of $1+\alpha z/(t-q)$, integral with unit constant, so forming the local truncated quotient loses no precision.
+
+For t of valuation i, the valuation of $E_t(0)$ is bounded below by $-6hD_t$. To see this, points q of smaller valuation contribute zero to the valuation difference $\nu(q)-\nu(t-q)$. For $1\le j\le a-i$, there are $D_t/2^j$ points q with valuation $i+j$, all having $\nu(t-q)=i$; likewise there are $D_t/2^j$ points with $\nu(t-q)=i+j$, all of valuation i. These counts follow from the complete residue grid. The other points contribute zero, so the exact sum is
+$$
+ D_t\sum_{j=1}^{a-i}\frac{j}{2^j}\bigl(q(i+j)-q(i)\bigr)\ge -hD_t\sum_{j\ge1}j^2/2^j=-6hD_t ,
+$$
+where $q(k)=h\max(0,u_d-k)$. Evaluating the truncated quotient at $-t/\alpha$ loses at most $3M(a+1)$ additional powers of two. The stated precision covers the sum of those losses. The reconstruction may be evaluated over the rationals in the fixed coefficient basis: all multipliers have polynomially many numerator and denominator bits because the number of factors and exponents here is polynomial, and the same is true of a product of their denominators. The final sum is integral at 2 because it agrees modulo $2^p$ with the integral $F_0(0)$; cancel explicitly and reduce odd denominators modulo $2^p$. All recovery work is polynomial bit time and space. To obtain the center polynomials, evaluate each of them at $M(2B-1)+1< s^4$ residue-distinct points of $\mathcal O_{p_t}$ and interpolate by the previously described formula.
+
+More precisely than a mere polynomial-in-s bound, for a depth-d call the input precision satisfies $p=O(s\lambda^2 2^{a_{d-1}})$ uniformly. The root has $p=n+1$ and $a_{-1}=0$. At later depths sum the at most $O(\log(\lambda+2))$ earlier increments $6h D_t+3M(a+1)$. Here $h\le3M/u_d=O(s)$ when assigned, every earlier $D_t\le2^{a_{d-1}}$, and $a=O(\lambda)$ throughout. This proves the stated estimate using just $\log(\lambda+2)=O(\lambda)$.
+
+For active t we have $i<u_d$, and in particular $D_t=B/2^i\ge2^{a_d-u_d}=2^{a_{d-1}+\tau}$. The ratio of the inherited precision to $MD_t/u_d$ is at most $O(\lambda^{7/2}2^{-\tau})$, since $M>H\ge s/\sqrt{\lambda}$ and $u_d=O(\lambda)$. The ratio of $3M(a+1)$ to that same target is at most $O(\lambda^2 2^{-\tau})$. Both tend to zero uniformly by $2^\tau\ge(\lambda+2)^{16}$. Thus the leading precision still comes only from $6hD_t$, even though each increase in a now uses $u_d+\tau$ rather than $2u_d$. As $u_d\to\infty$ and $M/u_d\to\infty$ uniformly, $h=(1+o(1))M/u_d$ and eventually $p_t\le(61/10)MD_t/u_d$. In particular the precisions remain polynomial in s.
+
+### 4.4. Recursive evaluation at each center
+
+Fix a center t of positive multiplicity, put $i=\nu(t)<u_d$, $D=B/2^i$, and evaluate at one point $T=t+\alpha z$. Label each old vertex by its symbol at coordinate i, thereby giving r groups. The packet entries between ports in the same group are kept directly. The matrix at $t$ has no other entries: a surviving pair has $y-x=t$, an integer of valuation i, and therefore its two slot indices have opposite bits at i. The orientation convention for a differing symbol pair makes these ports members of the same group. A packet with equal symbols in that coordinate has only local entries.
+
+For a packet with differing symbols, split the column slots into tiles $y=y_0+2^{i+1}j$, $0\le y_0<2^{i+1}$. All columns in one tile belong to one group, and a crossing row x has the same bit i as the tile. Consequently $t-y_0+x$ has valuation at most i. Otherwise $y_0\equiv x+2^i\pmod{2^{i+1}}$, contradicting the two equal bits. Adding $\alpha z$ preserves this valuation even in the extension field. As a result,
+$$
+ W_{xy}(T)\equiv
+ \sum_{\substack{b\ge0\\b+1<p_t}}
+ \frac{\chi(T)}{\chi'(0)(T-y_0+x)}
+ \left(\frac{2^{i+1}}{T-y_0+x}\right)^b j^b
+ \pmod {2^{p_t}}.
+$$
+The first prefactor has valuation at least $a+1-i\ge1$, by the difference valuations proved in 4.3. The parenthesized ratio has valuation at least one, so geometric series inversion of $1-2^{i+1}j/(T-y_0+x)$ is valid to this finite precision; every omitted term vanishes. There is no division by a nonunit in the finite ring: factor out the known powers of two before the modular inversion of the remaining unit. The normalized prefactor is computed as the product of the normalized factors of $\chi(T)$ times $2^{a+1-\nu(t-y_0+x)}z$ and unit inverses, using the locally canceled powers as in 4.3.
+
+For each packet, tile and b introduce a variable $Z$ of weight $b+1$, representing $L_Z(X)=\sum_{\text{real }y\text{ in tile}} j^bX_y$ with $j^0=1$. Its source is the tile's column group and its target the other group in the packet. The contribution to every crossing row in the target group is the corresponding prefactor times Z. Every coefficient of Z is divisible by $2^{b+1}$. Each row factor in $F_0(T)$ is affine in the variables with its target. Across all packets there are at most $((1001/1000)M/B)2^{i+1}<(201/100)M/D$ such variables per weight. In the product of row factors, any mode exponent tuple $\beta$ of total weight $\sum_Z w_Z\beta_Z\ge p_t$ has zero coefficient modulo $2^{p_t}$. Hence the finite tuple enumeration need only visit smaller weights.
+
+For each admissible tuple and each group g, form one child. Put all old vertices of group g on one side, keeping their port incidences within the child. Make one new vertex on the other side per packet, carrying the incidences for the real row and column ports of g in this packet. Give that packet tensor the coefficient of the target monomial in the product of affine factors for the row ports of g, keeping local column bits as arguments. Multiply this coefficient by $\prod_{Z:\,\mathrm{source}(Z)=g}L_Z(X)^{\beta_Z}$ for the packet's source variables. A positive exponent with no source column gives zero; the empty product is one. Distributivity gives the contraction at T modulo $2^{p_t}$ as the sum over admissible tuples of products of the r child contractions. Specifically, coefficients in the independent row factors separate by target group and packet, while every substituted variable depends only on source column bits in its packet. After this separation, the old tensors and the new packet tensors factor across groups, and all old port-bit assignments are summed exactly once in the group product. This argument proves exactness of the recursion by induction from the leaf contractions and Hermite recovery.
+
+Every child has at most $2(1001/1000)M/r<(501/8000)M$ edges by the packing bounds on each side's ports of a given symbol. Old vertices keep their degree. Each new vertex has at most $2B$ ports, and any parallel edge class in the child is incident to a new vertex, so its multiplicity is at most $2B$. Thus the claimed size and degree invariants hold. A packet tensor entry can be evaluated by enumerating term selection in the product of at most B row factors. There are only polynomially many candidate terms per factor, since all parameters and precisions are polynomial in s. For each selection check the exponent tuple and accumulate the coefficient in the finite ring. This costs $2^{O(B\log s)}$ bit time and polynomial space. The remaining powers are evaluated by repeated squaring. The entry routine uses the packet's creation-time data, row factors and precision, with no calls to old tensor entry routines. For a retained tensor keep its original description by reference and use the entrywise lifts specified in 4.1. This prevents an uncharged composition of entry costs along the recursion. The total number of vertices and descriptions along any path is polynomial, because there are polynomially many ports and packets generated at each of $O(\log\lambda)$ depths.
+
+### 4.5. Evaluating mode tuples with shared group tables
+
+Fix one interpolation center and value. Partition all modes by the unordered pair $e=\{g,h\}$ consisting of their source and target groups. Every mode has such a pair since local contributions do not use modes. The number of modes of any one weight on a fixed pair is at most
+$$
+ N_*=\frac{401}{100r^2}\frac{M}{D}
+$$
+eventually, uniformly over every active call. To see this, in the packing write $P(\gamma)=P_{\mathcal C(\gamma)}$. We have
+$$
+ \sum_\gamma |P(\gamma)-M/Q|
+ \le \sum_\gamma |N_\gamma-M/Q|+\sum_\gamma(P(\gamma)-N_\gamma)=o(M).
+$$
+The first term is at most $\sqrt{QV}$, and the second is the total padding excess bounded in 4.2. For a specific unordered pair of distinct symbols in coordinate i, exactly $2Q/r^2$ of the ordered label pairs carry those two symbols in that coordinate. Thus the packets with those symbols have at most $(2/r^2+o(1))M$ padded slots in total. Each packet has B slots and at most $2B/D$ tiles, and each tile yields at most one variable per weight. Multiplying these bounds gives the asserted $N_*$.
+
+Enumerate vectors $(b_e)_e$ of nonnegative integers indexed by the $\binom r2=496$ pairs, with sum less than $p_t$. This is a polynomial number of vectors since $p_t$ is polynomial and r is fixed. A pair label encodes exactly the component of a mode tuple on e with total weight $b_e$. For each e compute the exact number $A_e$ of such components. For weights $w_1,\ldots,w_k$ on e, use the integer table counting suffix completions
+$$
+ C_{j,h}=C_{j+1,h}+C_{j,h-w_j},\qquad
+ C_{k+1,h}=[h=0],
+$$
+where the second term is zero at negative remaining weight. The first term sets exponent j to zero and the second removes one copy of its weight. This table has polynomially many entries, each of polynomial bit length because all exponents are at most $p_t$ and k is polynomial. A component can be unranked from its index by fixing each exponent in increasing order and skipping its block of $C_{j+1,h}$ completions until the index falls in the selected block. This uses polynomial bit time and space per label. If any $A_e$ vanishes, skip the vector. Otherwise give e width $c_e=\lceil\log_2 A_e\rceil$ and set every use of a label with index at least $A_e$ to weight zero.
+
+For one budget vector, compute for each group g the table indexed by the labels of its $r-1$ incident pairs. Given a table key, unrank those labels to obtain all modes incident to g and compute the corresponding child contraction from 4.4. No mode off these pairs appears in the child's description or value. The network on the r group vertices with pair labels and these unary tables has value equal to the sum of products of children over all global tuples of precisely the specified pair weights. Each admissible tuple appears for exactly one budget vector. Summing the network values over the vectors therefore gives the interpolation value modulo $2^{p_t}$.
+
+For a pair with $b_e>0$, the generating series at any $\theta>0$ bounds $A_e$ by
+$$
+ \exp\left(\theta b_e+N_*\sum_{j\ge1}-\ln(1-e^{-\theta j})\right)
+ \le \exp\left(\theta b_e+\frac{5N_*}{3\theta}\right).
+$$
+The bound on the logarithm sum follows by expansion into $\sum_{h\ge1}1/(h(e^{\theta h}-1))$ and then $\sum h^{-2}/\theta<5/(3\theta)$, bounding the tail after the first five terms by the integral from 5. For $b_e=0$, $A_e=1$. Optimize at $\theta=\sqrt{5N_*/(3b_e)}$ in the positive case. For any set of k pairs, summing widths and using Cauchy–Schwarz and $\sum b_e<p_t\le(61/10)MD/u_d$ gives
+$$
+ \sum_{e\text{ in the set}} c_e
+ \le k+\sqrt{k\,\Xi}\,\frac{M}{\sqrt{u_d}},
+ \qquad
+ \Xi=\frac{4(5/3)(401/100)(61/10)}{(69/100)^2\,32^2}.
+$$
+Here $\ln 2>69/100$, from the first two terms of $2\sum_{j\ge0}(1/3)^{2j+1}/(2j+1)$, obtained by integrating $2/(1-z^2)$ from 0 to $1/3$. We have $31\Xi<(13/4)^2$ and $325\Xi<(21/2)^2$ by rational arithmetic. Thus the width of each group table key is at most $31+(13/4)M/\sqrt{u_d}$.
+
+To contract the r-vertex table network, partition its group vertices into three fixed subsets of sizes 13, 13, and 6. For a subset build a table indexed by all its exterior labels, whose entry sums its unary factors over its internal pair labels. Its number of enumerated exterior and interior pairs is at most $13\cdot19+\binom{13}{2}=325$. The total number of cross pairs among all three is $13\cdot13+2\cdot13\cdot6=325$. Sum the product of the three subset tables over the cross labels to obtain the scalar. Each of these steps enumerates at most $2^{325+(21/2)M/\sqrt{u_d}}$ assignments. This count covers every actual choice, and permits the stated zero padding.
+
+Here are the executable table-access bounds. Build a group table by sequential key enumeration, allowing one child evaluation at a time, and append the key and returned value. For each enumerated assignment when building a subset table, emit tagged requests for its input group keys, with a summand tag and an exterior key. Sort by group identifier and input key, join by sequential merge with the stored group tables, then sort by exterior key and summand tag. Multiply the factors for each summand and add for each exterior key. A request with an invalid key returns zero. For the final sum use the same process with one output key and requests to the three subset tables. Each phase emits a fixed number of polynomial-length records per enumerated assignment. Bottom-up merge sort on a fixed number of tapes alternately splits runs of the current size onto two streams, merges pairs by comparison and one forward scan, and doubles the run size after each pass. The number of passes is the logarithm of the number of records, hence polynomial in n. Therefore all local table lookup and accumulation work is a polynomial in n times the number of assignments charged above. This also covers scanning a full source table at each join since the group tables and subset tables all obey the same bound.
+
+At each recursion level all these streams are kept in delimited segments at the end of fixed tape work areas. Before recursive table construction, place every large-tape head at its current segment end once. During that phase, all completed tables stay idle, the table being written is append-only, and polynomial-size state and key counters are stored separately. Thus every child call can append fresh segments immediately, operate only in those top segments and discard them on return, leaving all large-tape heads at their parent ends. The sorting and joins occur after the last child call at the node. Previously completed parent tables stay in their own segments. Merging, copying and clearing a segment is charged to the records in that segment, and an ancestor's exponentially long table is never traversed to access a child or vice versa. Counters and descriptors are stored separately in binary records of polynomial length per active depth. Polynomial-size working storage, including the completion tables, may be implemented by counted sequential scans, with polynomial overhead. Thus this implementation does not assume unit-time access to the exponentially large streams. Each tape has a finite alphabet and the number of tapes is fixed.
+
+### 4.6. Total clock
+
+At each active node put $R_d=M/\sqrt{u_d}$. There are only polynomially many interpolation centers, values, groups, and pair-weight budget vectors. The number of times a child must be called is at most $\operatorname{poly}(n)2^{(13/4)R_d}$, by the key width bound for the group tables. All nonrecursive work is at most $\operatorname{poly}(n)2^{(21/2)R_d}$ tape steps. Polynomial constants here are uniform over calls. Entry evaluation in the contraction leaf and in constructing a packet uses only its own stored polynomial description as in 4.4, with at most $2^{O(B\log s)}=2^{o(s/\sqrt{\lambda})}$ work uniformly across depths; if evaluating an entry during the nonrecursive work, this extra factor is also subleading even when accumulated across the $O(\log\lambda)$ depths.
+
+Set $X=(28/5)(901/100)s/\sqrt{\lambda}$ and $\rho=(501/8000)\sqrt6<31/200$. For every active call $R_d\le X\rho^d$ by the graph decay, the floor bound on $u_d$, and $(28/5)^2>31$. Thus the sum of the logarithm of call multiplicities above depth d and the local active-work logarithm at d is bounded, before subleading terms, by
+$$
+ \frac{13}{4}X\sum_{j<d}\rho^j+\frac{21}{2}X\rho^d
+ \le \frac{21}{2}X.
+$$
+Indeed $13/4 < (21/2)(1-\rho)$. At a leaf the corresponding bound is $ (13/4)X/(1-\rho) + H + o(s/\sqrt{\lambda})$, since the leaf enumerates all assignments of at most H edges. We have $H\le(101/100)s/\sqrt{\lambda}$ eventually; the leaf bound is smaller than $(21/2)X$. The count of depths and accumulated polynomial factors add only $O(\lambda\log\lambda)$ exponent bits. Because $ (21/2)(28/5)(901/100)<530$, the total tape clock for one query is eventually at most $2^{533s/\sqrt{\lambda}}$, including all subleading factors. The ratio $L(n)/\lambda$ tends to one, and multiplying by at most $2n$ queries and applying the stack simulation gives the $O(2^{540n/\sqrt{L(n)}})$ worst-case bound with a fixed outer constant. Finite exceptional lengths fit the same constant.
+
+## 5. Strict comparison
+
+Exact accepted Level 3 entry 24fc4739-7b64-40d2-869f-b251f6e412b5 has bound $2^{O(n/L(n)^{\gamma_3})}$ with $\gamma_3=\log_2(12/11)/2<1/2$. For an arbitrary f in the class proved here, take its fixed outer constant A so that $f(n)\le A2^{540n/\sqrt{L(n)}}$ eventually. Since $540L(n)^{\gamma_3-1/2}\to0$ and $\log_2(A)=o(n/L(n)^{\gamma_3})$, eventually $f(n)\le2^{n/(2L(n)^{\gamma_3})}$. This proves containment, and the single allowed prior witness $g(n)=2^{n/L(n)^{\gamma_3}}$ has $f(n)/g(n)\le2^{-n/(2L(n)^{\gamma_3})}\to0$. The claimed score is Level 4.
