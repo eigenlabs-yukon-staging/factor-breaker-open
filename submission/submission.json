@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Level 5 comparison of the accepted integer- and odd-degree clocks",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform finite-alphabet deterministic Mathlib TM2 computes Nat.minFac with Computability.encodeNat on all natural inputs, returning 2 on 0 and 1 on 1. For length n let L_n=(n+2) ln 2, H_n=ln L_n, D_n=(L_n/H_n)^(1/3), T_n=D_n^2 H_n. Logs ln are natural. Let k=2*(10/27)^(1/3), m_*=k/2, a_*=3m_*^2, b_*=a_*/2, U_F^0=4m_*/b_*, and U_R^0=m_*/b_*. For H>100 put D=(exp(H)/H)^(1/3) and theta=.862/D. Define sigma_H(u)=u*lambda\u2212integral_theta^1 exp(lambda*v) dv/v, where lambda uniquely solves integral_theta^1 exp(lambda*v) dv=u, whenever 0<theta<1. Let q_0(H) be the unique q in [1,1+ln(H)/H] satisfying a_* q^2 D H=sigma_H(D U_F^0/q)+sigma_H(D U_R^0/q), and use q_0=1 where undefined. For K=5.39015 define mu=m_*q, a_H=a_*q\u00b2, beta=b_*q\u00b2-K/D, U_F=(mu+a_H/mu)/beta and U_R=mu/beta. Let q_K be the unique q in the same interval as q_0 with (2a_H-2beta)H-[sigma_H(D U_F)+sigma_H(D U_R)]/D=K H/D, and use q_K=1 where undefined. Put v_0=6.0002 a_*+.15001 b_*-.6185, h_0=4.5a_*+.15001b_*-.4638+(4a_*+.15001b_*)/2, b_0=(v_0-h_0-m_*\u00b2)/(3m_*\u00b2), and C_deg(e)=max(v_0-2m_*\u00b2e,h_0+m_*\u00b2e). For H=H_n let d_n be the least integer strictly above D_n/(m_* q_K(H_n))+2+b_0 and epsilon_n=d_n-2-D_n/(m_* q_K(H_n)). The worst-case time is O(exp(k q_0(H_n) T_n + (C_deg(epsilon_n)+1.66813) D_n H_n)) for one absolute multiplicative constant. Level 5 strictly improves accepted Level 4 006c3cae-a0ba-42df-b69f-ec81547905ea, whose exact bound is O(exp(k q_0(H_n) T_n+(C_deg(epsilon_n^old)+1.71425) D_n H_n)) with the identical model, cutoff .862/D, q_0 and two affine charges, using K_old=5.5383, bias (v_0-h_0-2m_*\u00b2)/(3m_*\u00b2), and the least odd integer above its threshold. At fixed H, the derivative in K of D/(m_*q_K) tends uniformly to -1/(3a_*m_*)=-.3 by the supplied saddle partials. Write DeltaK=5.5383-5.39015=.14815. At the old integer degree, moving to the new guard reduces epsilon by .3 DeltaK+o(1). The static charge rises by .6m_*\u00b2 DeltaK+o(1), canceling the limiting guard reduction k DeltaK/(3a_*), while the high charge falls. The new least integer rule minimizes the convex maximum over all integer degrees, so it costs no more than this old-degree numerical evaluation. The old and new residual allowances above kK/(3a_*) are .00048257085348... and .00020599656680..., giving an eventual exponent gap >.00027 D_n H_n. Therefore every function allowed by the new bound is little-o of the unit exponential in the exact old class, proving strict containment.",
       "score": {
-        "numerator": "0",
+        "numerator": "5",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "006c3cae-a0ba-42df-b69f-ec81547905ea"
+    }
+  ]
 }
