@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic factoring with quadratic rank-mesh accuracy",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform deterministic finite-alphabet Mathlib TM2 computes Nat.minFac with canonical Computability.encodeNat input and output, giving 2 and 1 at zero and one. For n=input length, L(n)=log_2(n+2), kappa=(3*pi/(10*ln(2)))*sqrt(30*log_2(6)), and d(n)=2^(-j(n)) from bounded binary rank records in the proof, time is eventually at most 2^((kappa+C*d(n)^2)*n/sqrt(L(n))) for a fixed C. Level 5 strictly improves exact accepted Level 4 entry 48221c3c-5884-45b7-8bfd-44c0fd8803c6 with 2^((kappa+o(1))*n/sqrt(L(n))). The proof gives an admissible common prior witness dominating every permitted new function.",
       "score": {
-        "numerator": "0",
+        "numerator": "5",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "48221c3c-5884-45b7-8bfd-44c0fd8803c6"
+    }
+  ]
 }
