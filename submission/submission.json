@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "title": "Fixed baseline B0: 2^{o(n)}",
+  "title": "Deterministic factoring with a near-equal-width tetrahedron contraction",
   "claims": [
     {
-      "statement": "One uniform finite-alphabet Mathlib TM2 machine M computes Nat.minFac on every natural input N, with n = length(Computability.encodeNat N), and its worst-case time satisfies T_M(n) = 2^{o(n)}. Definitions: 2^{o(n)} means: for every integer k >= 1 there is an integer C_k >= 1, independent of N and n, with T_M(n) <= C_k * 2^{floor(n/k)} for every n >= 0. Level 0: this is the fixed baseline B0 itself (no prior entry cited).",
+      "statement": "One uniform deterministic finite-alphabet Mathlib TM2 computes Nat.minFac in canonical Computability.encodeNat binary, giving 2 and 1 at zero and one. For n the bit length, L(n)=log_2(n+2), delta=.000422, and kappa_1=(pi/(2*ln(2)))*sqrt(30*log_2(6))*(3/5-delta), time is 2^((kappa_1+o(1))*n/sqrt(L(n))). Level 4 strictly improves exact accepted Level 3 24fc4739-7b64-40d2-869f-b251f6e412b5 with 2^{O(n/L(n)^gamma_3)} for gamma_3=log_2(12/11)/2. The proof gives a common earlier witness dominating every permitted new function.",
       "score": {
-        "numerator": "0",
+        "numerator": "4",
         "denominator": "1"
       },
       "evidence": [
@@ -13,5 +13,10 @@
       ]
     }
   ],
-  "experiments": []
+  "experiments": [],
+  "prior_results": [
+    {
+      "submission_id": "24fc4739-7b64-40d2-869f-b251f6e412b5"
+    }
+  ]
 }
